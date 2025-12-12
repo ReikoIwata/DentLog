@@ -1,3 +1,4 @@
+# 動作確認用テストコードです
 from fastapi import FastAPI
 
 app = FastAPI()
