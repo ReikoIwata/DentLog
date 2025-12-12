@@ -1,0 +1,362 @@
+openapi: 3.0.0
+info:
+  title: DentalCheck App API
+  version: 1.2.0
+  description: |
+    DentalCheck App の API 仕様。
+    Firebase Authentication によるユーザー認証を利用します。
+    健診画像アップロード、カレンダー管理、アドバイス生成などを含みます。
+
+components:
+  securitySchemes:
+    FirebaseAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    # 共通エラーレスポンス
+    ErrorResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: 入力内容が不正です
+
+security:
+  - FirebaseAuth: []
+
+paths:
+  ####################################
+  # 固定アドバイス（DB保存）
+  ####################################
+  /advice/static:
+    get:
+      summary: 固定の歯科アドバイスをランダム取得（DB）
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: 定期健診は虫歯予防に最も効果的です！
+        "401":
+          description: 認証エラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  ####################################
+  # AI アドバイス（GPT-nano）
+  ####################################
+  /advice/ai:
+    post:
+      summary: AI による歯科アドバイス生成（GPT-nano）
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                last_checkup_date:
+                  type: string
+                  format: date
+                username:
+                  type: string
+      responses:
+        "200":
+          description: AIアドバイス生成成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: そろそろ健診から3ヶ月だね！今日は歯間ブラシを使ってみよう🦷✨
+        "400":
+          description: リクエスト不正
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: 認証エラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  ####################################
+  # 健診画像アップロード
+  ####################################
+  /checkups/upload:
+    post:
+      summary: 健診結果（画像）をアップロード
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - image
+              properties:
+                image:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: アップロード成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  data:
+                    type: object
+                    properties:
+                      image_url:
+                        type: string
+                        example: https://example.com/checkups/abc.png
+        "400":
+          description: ファイル形式エラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: 認証エラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  ####################################
+  # 健診結果一覧取得
+  ####################################
+  /checkups:
+    get:
+      summary: ユーザーの健診結果一覧を取得
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        image_url:
+                          type: string
+                        check_date:
+                          type: string
+                          format: date
+        "401":
+          description: 認証エラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  ####################################
+  # カレンダー
+  ####################################
+  /calendar/next:
+    get:
+      summary: 次回の定期健診日を取得
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  data:
+                    type: object
+                    properties:
+                      date:
+                        type: string
+                        format: date
+        "401":
+          description: 認証エラー
+
+  /calendar/events:
+    post:
+      summary: 指定日のイベント（健診 or 治療）を登録
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - date
+                - event_type
+              properties:
+                date:
+                  type: string
+                  format: date
+                event_type:
+                  type: string
+                  enum: [checkup, treatment]
+      responses:
+        "200":
+          description: 登録成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+        "400":
+          description: 入力不正
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: 認証エラー
+
+  /calendar/events/{date}:
+    get:
+      summary: 指定日のイベントを取得
+      parameters:
+        - name: date
+          in: path
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  data:
+                    type: object
+                    properties:
+                      date:
+                        type: string
+                      event_type:
+                        type: string
+                        enum: [checkup, treatment]
+        "404":
+          description: イベントなし
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: 認証エラー
+
+  ####################################
+  # 家族招待
+  ####################################
+  /family/invite:
+    post:
+      summary: 家族を招待し共有リンクを送信
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+      responses:
+        "200":
+          description: 招待成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+        "401":
+          description: 認証エラー
+
+  ####################################
+  # Stripe
+  ####################################
+  /payment/create-session:
+    post:
+      summary: Stripe Checkout セッション作成
+      responses:
+        "200":
+          description: セッション作成成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  data:
+                    type: object
+                    properties:
+                      checkout_url:
+                        type: string
+        "401":
+          description: 認証エラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /payment/webhook:
+    post:
+      summary: Stripe Webhook（決済通知）
+      security: []
+      responses:
+        "200":
+          description: Webhook 受信成功
