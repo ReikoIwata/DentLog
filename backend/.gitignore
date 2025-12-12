@@ -1,0 +1,6 @@
+# Pythonのキャッシュ
+__pycache__/
+*.pyc
+
+# Virtual environment
+.venv/
