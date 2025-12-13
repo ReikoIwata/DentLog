@@ -14,3 +14,8 @@ python-dotenv==1.2.1
 
 # --- HTTP client (必要になった時点で使える) ---
 httpx==0.28.1
+
+# --- Code quality / linting & formatting ---
+pylint
+black
+isort
