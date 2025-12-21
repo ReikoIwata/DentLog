@@ -1,23 +1,23 @@
-import js from "@eslint/js";
-import next from "eslint-config-next";
+import { defineConfig, globalIgnores } from "eslint/config";
+import nextVitals from "eslint-config-next/core-web-vitals";
+import nextTs from "eslint-config-next/typescript";
+import eslintConfigPrettier from "eslint-config-prettier";
 
-const config = [
-  js.configs.recommended,
-  ...next,
-  {
-    rules: {
-      "@next/next/no-html-link-for-pages": "off",
-    },
-  },
-];
+const eslintConfig = defineConfig([
+  ...nextVitals,
+  ...nextTs,
+  // Prettierと競合するESLintルールを無効化する
+  eslintConfigPrettier,
 
-export default [
-  {
-    languageOptions: {
-      globals: {
-        React: "readonly",
-      },
-    },
-  },
-];
+  
+  // Override default ignores of eslint-config-next.
+  globalIgnores([
+    // Default ignores of eslint-config-next:
+    ".next/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+  ]),
+]);
 
+export default eslintConfig;
