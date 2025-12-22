@@ -1,0 +1,11 @@
+#!/bin/sh
+. "$(dirname "$0")/_/husky.sh"
+
+# フロントエンドのディレクトリに移動して Lint と Format を実行
+# (&& でつなぐことで、エラーがあった場合にコミットを中断させます)
+cd frontend && npm run lint && npm run format && cd ..
+
+# バックエンドの整形 (Dockerコンテナが起動している前提)
+# -T オプションをつけるのが、Git操作時のエラーを防ぐコツです
+docker-compose exec -T api black .
+docker-compose exec -T api isort .
