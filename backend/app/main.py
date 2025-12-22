@@ -56,15 +56,3 @@ async def db_check():
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
     
-
-import os  # 未使用のインポート (flake8が検知)
-import sys
-
-def test_function(arg1,arg2): # カンマの後にスペースがない (blackが修正)
-    x = 1
-    y = 3
-    return x+y # 演算子の前後にスペースがない (blackが修正)
-
-# インポートの順番をバラバラにする (isortが修正)
-from datetime import datetime
-import json

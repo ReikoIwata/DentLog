@@ -1,0 +1,7 @@
+[flake8]
+# 1行の最大文字数を100に設定
+max-line-length = 100
+
+# Blackとの競合を避けるための無視設定（推奨）
+extend-ignore = E203, W503
+exclude = .git,__pycache__,docs/source/conf.py,old,build,dist,.venv,alembic

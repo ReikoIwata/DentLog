@@ -1,15 +1,29 @@
 #!/bin/sh
+set -e
 
-echo "--- Husky: Running Full Checks ---"
+# --- Husky: Security & Env Check ---
+# .env ファイルや Firebase の秘密鍵（JSON）がステージングされていないか確認
+echo "--- Husky: Security Check ---"
+if git diff --cached --name-only | grep -E '(\.env|service-account.*\.json|secret.*\.json)' > /dev/null; then
+  echo " Error: Sensitive files detected in staging!"
+  echo "環境変数ファイル（.env）や秘密鍵（JSON）がステージングされています。"
+  echo "これらはセキュリティ上の理由からGitに含めることはできません。"
+  echo "git restore --staged <ファイル名> で解除し、.gitignore に追加してください。"
+  exit 1
+fi
+echo "✅👌 No sensitive files detected."
 
-# 1. フロントエンドのチェック (frontendディレクトリへ移動して実行)
+echo "---  Husky: Running Full Checks ---"
+
+# フロントエンドのチェック (frontendディレクトリへ自動で移動して実行)
 echo "[Frontend]"
 cd frontend && npx lint-staged && cd ..
 
 # 2. バックエンドのチェック (Dockerコンテナに対して実行)
 echo "[Backend]"
-docker-compose exec -T backend-api isort .
-docker-compose exec -T backend-api black .
-docker-compose exec -T backend-api flake8
+# 実行中のコンテナに対して直接コマンドを送ります
+docker exec -i backend-api isort .
+docker exec -i backend-api black .
+docker exec -i backend-api flake8
 
-echo "--- All Checks Passed ---"
+echo "--- ✅👌 All Checks Passed ---"
