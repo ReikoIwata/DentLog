@@ -16,6 +16,7 @@ export default async function Home() {
     errorOccurred = true;
   }
 
+
   // 条件に応じたJSXの返却（try/catchの「外」でreturnする）
   if (errorOccurred || !data) {
     return (
@@ -25,6 +26,7 @@ export default async function Home() {
       </main>
     );
   }
+
 
   return (
     <main style={{ padding: "20px", fontFamily: "sans-serif" }}>
