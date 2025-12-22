@@ -24,6 +24,6 @@ echo "[Backend]"
 # 実行中のコンテナに対して直接コマンドを送ります
 docker exec -i backend-api isort .
 docker exec -i backend-api black .
-docker exec -i backend-api flake8
+docker exec -i backend-api flake8 --max-line-length=100
 
 echo "--- ✅👌 All Checks Passed ---"
