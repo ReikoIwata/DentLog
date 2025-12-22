@@ -62,7 +62,7 @@ import sys
 
 def test_function(arg1,arg2): # カンマの後にスペースがない (blackが修正)
     x = 1
-    y = 2
+    y = 3
     return x+y # 演算子の前後にスペースがない (blackが修正)
 
 # インポートの順番をバラバラにする (isortが修正)

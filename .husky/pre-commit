@@ -1,0 +1,15 @@
+#!/bin/sh
+
+echo "--- Husky: Running Full Checks ---"
+
+# 1. フロントエンドのチェック (frontendディレクトリへ移動して実行)
+echo "[Frontend]"
+cd frontend && npx lint-staged && cd ..
+
+# 2. バックエンドのチェック (Dockerコンテナに対して実行)
+echo "[Backend]"
+docker-compose exec -T backend-api isort .
+docker-compose exec -T backend-api black .
+docker-compose exec -T backend-api flake8
+
+echo "--- All Checks Passed ---"
