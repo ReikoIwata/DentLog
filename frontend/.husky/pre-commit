@@ -1,9 +1,8 @@
 #!/bin/sh
 . "$(dirname "$0")/_/husky.sh"
 
-# フロントエンドのディレクトリに移動して Lint と Format を実行
-# (&& でつなぐことで、エラーがあった場合にコミットを中断させます)
-cd frontend && npm run lint && npm run format && cd ..
+echo "--- Running Lint-Staged ---"
+cd frontend && npx lint-staged
 
 # バックエンドの整形 (Dockerコンテナが起動している前提)
 # -T オプションをつけるのが、Git操作時のエラーを防ぐコツです
