@@ -11,7 +11,8 @@ def initialize_firebase() -> None:
     """
     if firebase_admin._apps:
         return
-
+    
+    # 環境変数 GOOGLE_APPLICATION_CREDENTIALS に書いてあるJSONを読みに行く
     cred = credentials.ApplicationDefault()
 
     firebase_admin.initialize_app(

@@ -21,3 +21,9 @@ docker compose up -d
 # ③ pytest 実行
 docker compose exec api pytest
 ```
+
+## Firebase Admin SDK （Backend）
+
+※ サービスアカウント JSON はチームで共有します。
+※ Git にはコミットしません。
+※ 受け取り方法は Notion に追記します。
