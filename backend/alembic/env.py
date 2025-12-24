@@ -42,7 +42,7 @@ def run_migrations_online() -> None:
     # ★ settings.database_url を使うのはとても良い（そのままでOK）
     config.set_main_option(
         "sqlalchemy.url",
-        settings.database_url,
+        settings.database_url_sync,  # ← async じゃない方！
     )
 
     connectable = engine_from_config(

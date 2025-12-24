@@ -2,9 +2,12 @@
 fastapi==0.124.2
 uvicorn==0.38.0
 
-# --- Database / ORM (async) ---
+# --- Database / ORM  ---
 SQLAlchemy==2.0.45
+# async 用（FastAPI 実行時）
 asyncpg==0.31.0
+# sync 用（Alembic 実行時）
+psycopg2-binary==2.9.9   
 alembic==1.17.2
 
 # --- Settings / Env ---
