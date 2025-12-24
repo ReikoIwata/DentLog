@@ -1,6 +1,6 @@
 //Frame5:カレンダー機能
 import Link from "next/link";
-
+import CommonButton from "@/components/ui/CommonButton";
 export default function CalendarPage() {
   return (
     <main>
@@ -53,6 +53,11 @@ export default function CalendarPage() {
         <Link href="/protected/reservations/calendar">
           <button>📅 カレンダー</button>
         </Link>
+        <p>※プレミアム会員限定機能</p>
+        <CommonButton
+          label="家族のアカウントを追加"
+          href="/protected/premium"
+        />
       </nav>
     </main>
   );
