@@ -1,6 +1,8 @@
 from fastapi import APIRouter, Depends, Header, HTTPException
 from sqlalchemy.orm import Session
 from typing import Optional, List
+from app.models.calendar import Event
+
 
 from app.db.session import get_db
 from app.api.deps.auth import verify_token

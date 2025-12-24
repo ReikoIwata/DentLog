@@ -72,3 +72,9 @@ async def db_check():
             return {"db": result.scalar()}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+    
+# ========================= 
+# Calendar API 
+# ========================= 
+from app.api.routes import calendar 
+app.include_router(calendar.router, prefix="/", tags=["events"])
