@@ -15,8 +15,10 @@ class EventUpdate(EventBase):
 
 class EventResponse(EventBase): 
     id: int 
-    user_id: int 
+    user_id: str 
     date: str 
+    type: str 
+    memo: str
     
     class Config: 
         orm_mode = True

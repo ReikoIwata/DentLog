@@ -77,4 +77,4 @@ async def db_check():
 # Calendar API 
 # ========================= 
 from app.api.routes import calendar 
-app.include_router(calendar.router, prefix="/", tags=["events"])
+app.include_router(calendar.router, prefix="/calendar", tags=["events"])
