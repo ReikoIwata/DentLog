@@ -30,7 +30,7 @@ export default function DocumentPicturePage() {
           }}
         >
           <Image
-            src="/歯科健診の紙_2.jpg"
+            src="/dental_checkup.jpg"
             alt="歯科健診の結果"
             fill // 親要素のサイズいっぱいに広げる
             style={{
