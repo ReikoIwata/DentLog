@@ -1,29 +1,22 @@
 from fastapi import APIRouter, Depends, Header, HTTPException
 from sqlalchemy.orm import Session
-from pydantic import BaseModel
 from typing import Optional, List
 
 from app.db.session import get_db
-from app.db.models.event import Event
 from app.api.deps.auth import verify_token
+from app.schemas.calendar import EventCreate, EventUpdate, EventResponse 
+from app.crud.calendar import ( 
+    get_events_by_date, 
+    create_event, 
+    get_event_by_id, 
+    update_event, 
+    delete_event 
+    )
 
 router = APIRouter()
 
-
-# ---------- Pydantic Schemas ----------
-class EventCreate(BaseModel):
-    date: str
-    type: str  # "checkup" or "treatment"
-    memo: Optional[str] = None
-
-
-class EventUpdate(BaseModel):
-    type: Optional[str] = None
-    memo: Optional[str] = None
-
-
 # ---------- GET: 指定日のイベント取得 ----------
-@router.get("/events/{date}", response_model=List[EventCreate])
+@router.get("/events/{date}", response_model=List[EventResponse])
 def get_events(
     date: str,
     authorization: str = Header(...),
@@ -40,7 +33,7 @@ def get_events(
 
 
 # ---------- POST: イベント登録 ----------
-@router.post("/events")
+@router.post("/events", response_model=EventResponse)
 def create_event(
     payload: EventCreate,
     authorization: str = Header(...),
@@ -63,7 +56,7 @@ def create_event(
 
 
 # ---------- PUT: イベント更新 ----------
-@router.put("/events/{event_id}")
+@router.put("/events/{event_id}", response_model=EventResponse)
 def update_event(
     event_id: int,
     payload: EventUpdate,
@@ -92,7 +85,7 @@ def update_event(
 
 
 # ---------- DELETE: イベント削除 ----------
-@router.delete("/events/{event_id}")
+@router.delete("/events/{event_id}", response_model=EventResponse)
 def delete_event(
     event_id: int,
     authorization: str = Header(...),
