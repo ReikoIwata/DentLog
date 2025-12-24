@@ -4,9 +4,20 @@ from sqlalchemy import text
 import asyncpg
 import os
 
+from app.core.firebase import initialize_firebase  # ★ 追加
+
 app = FastAPI()
 
-# 【環境構築】フロントエンド(3000番)からのAPIアクセスを許可する設定
+# =========================
+# Startup event
+# =========================
+@app.on_event("startup")
+def startup():
+    initialize_firebase()
+
+# =========================
+# CORS
+# =========================
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:3000"],
@@ -15,44 +26,49 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# 環境変数からデータベース接続URLを取得
+# =========================
+# Environment
+# =========================
 DATABASE_URL = os.getenv("DATABASE_URL")
 
+# =========================
+# Health check
+# =========================
 @app.get("/")
 async def health():
     return {"status": "ok"}
 
-# データベース接続のヘルスチェック
+# =========================
+# DB health check
+# =========================
 @app.get("/health/db")
 async def health_db():
     if not DATABASE_URL:
-        # 設定されていない場合、500エラーで詳細を返す
         raise HTTPException(
             status_code=500,
             detail="DATABASE_URL is not set"
         )
 
     try:
-        # asyncpgを使っての接続テスト
         conn = await asyncpg.connect(DATABASE_URL)
         await conn.execute("SELECT 1")
         await conn.close()
         return {"status": "ok"}
     except Exception as e:
-        # 接続失敗時もHTTPExceptionでエラーを返す
         raise HTTPException(
             status_code=500,
             detail=f"DB connection failed: {str(e)}"
         )
 
-# DBスキーマ拡張ブランチで追加された新しいチェック用パス
+# =========================
+# ORM check
+# =========================
 @app.get("/db-check")
 async def db_check():
     try:
-        from .database import async_session
+        from app.database import async_session
         async with async_session() as session:
             result = await session.execute(text("SELECT 1"))
             return {"db": result.scalar()}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
-    
