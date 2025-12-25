@@ -1,16 +1,13 @@
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from typing import List
-from app.schemas.calendar import EventCreate, EventUpdate, EventResponse
-from sqlalchemy import select 
-from app.models.calendar_event import CalendarEvent
-from app.db.session import get_db
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-# =========================
-# 仮の verify_token
-# =========================
-def verify_token(token: str):
-    return "dummy_user"
+from app.api.deps import get_current_user
+from app.models.user import User
+from app.models.calendar_event import CalendarEvent
+from app.schemas.calendar import EventCreate, EventUpdate, EventResponse
+from app.db.session import get_db
 
 router = APIRouter()
 
@@ -18,35 +15,30 @@ router = APIRouter()
 @router.get("/events/{date}", response_model=List[EventResponse])
 async def get_events(
     date: str,
-    authorization: str = Header(...),
-    db: AsyncSession = Depends(get_db)
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
 ):
-    uid = verify_token(authorization)
-
     result = await db.execute(
         select(CalendarEvent).where(
-            CalendarEvent.user_id == uid,
+            CalendarEvent.user_id == current_user.id,
             CalendarEvent.event_date.like(f"{date}%")
         )
     )
+    return result.scalars().all()
 
-    events = result.scalars().all()
-    return events
 
 # ---------- POST: イベント登録 ----------
 @router.post("/events", response_model=EventResponse)
 async def create_event(
     payload: EventCreate,
-    authorization: str = Header(...),
-    db: AsyncSession = Depends(get_db)
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
 ):
-    uid = verify_token(authorization)
-
     new_event = CalendarEvent(
-        user_id=uid,
+        user_id=current_user.id,
         event_date=payload.date,
         type=payload.type,
-        title=payload.memo  # ←あなたの schema に合わせて調整
+        title=payload.memo,
     )
 
     db.add(new_event)
@@ -55,21 +47,19 @@ async def create_event(
 
     return new_event
 
+
 # ---------- PUT: イベント更新 ----------
 @router.put("/events/{event_id}", response_model=EventResponse)
 async def update_event(
     event_id: int,
     payload: EventUpdate,
-    authorization: str = Header(...),
-    db: AsyncSession = Depends(get_db)
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
 ):
-    uid = verify_token(authorization)
-
-    # 1. 該当イベントを取得
     result = await db.execute(
         select(CalendarEvent).where(
             CalendarEvent.id == event_id,
-            CalendarEvent.user_id == uid
+            CalendarEvent.user_id == current_user.id
         )
     )
     event = result.scalars().first()
@@ -77,7 +67,6 @@ async def update_event(
     if not event:
         raise HTTPException(status_code=404, detail="Event not found")
 
-    # 2. 更新
     if payload.type is not None:
         event.type = payload.type
     if payload.memo is not None:
@@ -93,16 +82,13 @@ async def update_event(
 @router.delete("/events/{event_id}")
 async def delete_event(
     event_id: int,
-    authorization: str = Header(...),
-    db: AsyncSession = Depends(get_db)
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
 ):
-    uid = verify_token(authorization)
-
-    # 1. 該当イベントを取得
     result = await db.execute(
         select(CalendarEvent).where(
             CalendarEvent.id == event_id,
-            CalendarEvent.user_id == uid
+            CalendarEvent.user_id == current_user.id
         )
     )
     event = result.scalars().first()
@@ -110,7 +96,6 @@ async def delete_event(
     if not event:
         raise HTTPException(status_code=404, detail="Event not found")
 
-    # 2. 削除
     await db.delete(event)
     await db.commit()
 
