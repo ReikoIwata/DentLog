@@ -30,44 +30,32 @@ docker compose exec api pytest
 
 ## データベースマイグレーション（Alembic）
 
-本プロジェクトでは **Alembic を用いて DB マイグレーションを管理**します。  
-マイグレーション操作は **Docker コンテナ内（api）で実行**します。
+本プロジェクトでは Alembic を用いて DB マイグレーションを管理します。
 
-### 前提
+---
 
-- Docker コンテナが起動していること
-- モデル（SQLAlchemy）が定義されていること
+### 🚨 重要（チーム開発ルール）
+
+- `alembic revision --autogenerate` を実行するのは **1 人のみ**
+- 生成された `alembic/versions/*.py` は **Git 管理対象**
+- 他のメンバーは **新規作成を行わず、upgrade のみ実行**してください
+
+---
+
+### 初回（マイグレーション作成者のみ）
 
 ```bash
-docker compose up -d
-
-マイグレーションファイルの作成（autogenerate）
-
-SQLAlchemy の models 定義を元に、マイグレーションファイルを自動生成します。
-
 docker compose exec api bash
 alembic revision --autogenerate -m "create users table"
 
-成功すると、以下のようなファイルが生成されます：
+チームメンバー（全員共通）
+docker compose up -d
 
-backend/alembic/versions/xxxxxxxxxxxx_create_users_table.py
+docker compose exec api alembic upgrade head (bashを使っている方)
+docker compose exec api bash alembic upgrade head (bash以外を使っている方)
 
-※ alembic/versions ディレクトリは コンテナ内で生成されるため、
-Finder で見えない場合がありますが、Git 管理対象です。
 
-⸻
-
-マイグレーションの適用（upgrade）
-
-作成したマイグレーションを DB に反映します。
-
-docker compose exec api bash
-alembic upgrade head
-
-DB 状態の確認（PostgreSQL）
-
-DB に接続して、テーブルが作成されたか確認できます。
-
+DB 状態の確認
 docker compose exec db psql -U postgres -d app_db
 \dt
 
@@ -75,21 +63,11 @@ docker compose exec db psql -U postgres -d app_db
 public | alembic_version | table
 public | users           | table
 
-注意事項（チーム開発）
-	•	alembic/versions/*.py は 必ず Git にコミットしてください
-	•	alembic revision を実行するのは 1つのブランチで1人
-	•	他メンバーは alembic upgrade head のみ実行します
 
-トラブルシューティング
-
-Can't locate revision identified by XXXXX が出る場合
-	•	DB に記録されている revision と
-	•	alembic/versions 内のファイルが ズレている可能性があります
-
-初期開発段階で まだデータが不要な場合は、以下で初期化できます：
-
-docker compose down -v
-docker compose up -d
-docker compose exec api bash
-alembic upgrade head
+> 今回の users テーブルのマイグレーションは
+> すでに `alembic/versions/5d3dea64cce6_create_users_table.py` を
+> Git に入れてあります。
+>
+> **各自で autogenerate は実行せず、**
+> `alembic upgrade head` のみ実行してください 🙏
 ```
