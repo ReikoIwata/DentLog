@@ -14,9 +14,6 @@ def verify_token(token: str):
 
 router = APIRouter()
 
-# メモリ上の仮データ
-FAKE_EVENTS = []
-
 # ---------- GET: 指定日のイベント取得 ----------
 @router.get("/events/{date}", response_model=List[EventResponse])
 async def get_events(
