@@ -23,6 +23,8 @@ services:
       - .env
     environment:
       PYTHONPATH: /app
+      GOOGLE_APPLICATION_CREDENTIALS: /app/credentials/firebase-service-account.json
+      # ↑ ★ これを追加
     depends_on:
       db:
         condition: service_healthy
