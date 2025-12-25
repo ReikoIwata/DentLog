@@ -27,3 +27,47 @@ docker compose exec api pytest
 ※ サービスアカウント JSON はチームで共有します。
 ※ Git にはコミットしません。
 ※ 受け取り方法は Notion に追記します。
+
+## データベースマイグレーション（Alembic）
+
+本プロジェクトでは Alembic を用いて DB マイグレーションを管理します。
+
+---
+
+### 🚨 重要（チーム開発ルール）
+
+- `alembic revision --autogenerate` を実行するのは **1 人のみ**
+- 生成された `alembic/versions/*.py` は **Git 管理対象**
+- 他のメンバーは **新規作成を行わず、upgrade のみ実行**してください
+
+---
+
+### 初回（マイグレーション作成者のみ）
+
+```bash
+docker compose exec api bash
+alembic revision --autogenerate -m "create users table"
+
+チームメンバー（全員共通）
+docker compose up -d
+
+docker compose exec api alembic upgrade head (bashを使っている方)
+docker compose exec api bash alembic upgrade head (bash以外を使っている方)
+
+
+DB 状態の確認
+docker compose exec db psql -U postgres -d app_db
+\dt
+
+例：
+public | alembic_version | table
+public | users           | table
+
+
+> 今回の users テーブルのマイグレーションは
+> すでに `alembic/versions/5d3dea64cce6_create_users_table.py` を
+> Git に入れてあります。
+>
+> **各自で autogenerate は実行せず、**
+> `alembic upgrade head` のみ実行してください 🙏
+```

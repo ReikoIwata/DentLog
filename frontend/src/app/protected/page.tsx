@@ -35,7 +35,9 @@ export default function HomePage() {
         <Link href="/protected/reservations/calendar">
           <button type="button">📅 カレンダー</button>
         </Link>
-        <button type="button">📷 写真登録</button>
+        <Link href="/protected/documents">
+          <button type="button">📷 記録</button>
+        </Link>
       </nav>
     </main>
   );
