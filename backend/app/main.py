@@ -4,16 +4,26 @@ from sqlalchemy import text
 import asyncpg
 import os
 
-from app.core.firebase import initialize_firebase  # ★ 追加
+from app.core.firebase import initialize_firebase
+from app.api.routes import auth as auth_router  # ★ 追加
 
 app = FastAPI()
 
 # =========================
-# Startup event
+# Startup
 # =========================
 @app.on_event("startup")
 def startup():
     initialize_firebase()
+
+# =========================
+# Router
+# =========================
+app.include_router(
+    auth_router.router,
+    prefix="/auth",
+    tags=["auth"],
+)
 
 # =========================
 # CORS
@@ -26,49 +36,28 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# =========================
-# Environment
-# =========================
 DATABASE_URL = os.getenv("DATABASE_URL")
 
 # =========================
-# Health check
+# Health
 # =========================
 @app.get("/")
 async def health():
     return {"status": "ok"}
 
-# =========================
-# DB health check
-# =========================
 @app.get("/health/db")
 async def health_db():
     if not DATABASE_URL:
-        raise HTTPException(
-            status_code=500,
-            detail="DATABASE_URL is not set"
-        )
+        raise HTTPException(status_code=500, detail="DATABASE_URL is not set")
 
-    try:
-        conn = await asyncpg.connect(DATABASE_URL)
-        await conn.execute("SELECT 1")
-        await conn.close()
-        return {"status": "ok"}
-    except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=f"DB connection failed: {str(e)}"
-        )
+    conn = await asyncpg.connect(DATABASE_URL)
+    await conn.execute("SELECT 1")
+    await conn.close()
+    return {"status": "ok"}
 
-# =========================
-# ORM check
-# =========================
 @app.get("/db-check")
 async def db_check():
-    try:
-        from app.database import async_session
-        async with async_session() as session:
-            result = await session.execute(text("SELECT 1"))
-            return {"db": result.scalar()}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    from app.db.session import async_session
+    async with async_session() as session:
+        result = await session.execute(text("SELECT 1"))
+        return {"db": result.scalar()}
