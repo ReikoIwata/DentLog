@@ -12,11 +12,12 @@ export default function HomePage() {
         <p>Today</p>
         <div>
           <Image
-            src="/tooth_character.jpg"
+            src="/tooth_character.png"
             alt="中央キャラクター"
-            width={200}
-            height={200}
+            width={420}
+            height={420}
             style={{ height: "auto" }} // アスペクト比を維持するための指定
+            priority
           />
         </div>
       </section>
