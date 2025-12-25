@@ -57,7 +57,19 @@ async def health_db():
 
 @app.get("/db-check")
 async def db_check():
-    from app.db.session import async_session
-    async with async_session() as session:
-        result = await session.execute(text("SELECT 1"))
-        return {"db": result.scalar()}
+    try:
+        from app.db.session import async_session
+        async with async_session() as session:
+            result = await session.execute(text("SELECT 1"))
+            return {"db": result.scalar()}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+# ========================= 
+# Calendar API 
+# ========================= 
+from app.api.routes import calendar
+app.include_router(calendar.router, prefix="/calendar", tags=["events"])
+
+    
+
