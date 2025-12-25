@@ -1,14 +1,14 @@
-# 動作確認用テストコードです
-from pydantic_settings import BaseSettings
+# backend/app/config.py
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
-
-# 値の型は文字列 (str) であることをPydanticがチェックします
 class Settings(BaseSettings):
     database_url: str
+    database_url_sync: str
     firebase_project_id: str | None = None
 
-    class Config:
-        env_file = ".env"
-
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        extra="ignore",
+    )
 
 settings = Settings()

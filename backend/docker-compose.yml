@@ -29,6 +29,7 @@ services:
     ports:
       - "8000:8000"
     volumes:
+      - ./:/app # ← ★ これを追加
       - ./credentials:/app/credentials:ro
     command: >
       uvicorn app.main:app
