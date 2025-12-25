@@ -1,10 +1,11 @@
 //Frame1:ログイン画面
 "use client";
-
+import Link from "next/link";
 import { useState } from "react";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../../../../lib/firebase";
 import CommonButton from "@/components/ui/CommonButton";
+import CommonInput from "@/components/ui/CommonInput";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -38,10 +39,7 @@ export default function LoginPage() {
   };
 
   return (
-    <main>
-      <h1>Frame1:ログインページ</h1>
-      <div>[キャラクター画像：🦷]</div>
-
+    <main className="flex-1 w-full flex flex-col items-center justify-center px-8 space-y-4">
       {/* <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -58,24 +56,20 @@ export default function LoginPage() {
         <div>
           <input type="password" placeholder="パスワード" />
         </div> */}
+      <h1 className="text-xl font-bold text-gray-700 mb-2">ログイン</h1>
+      <CommonInput
+        type="email"
+        placeholder="メールアドレス"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+      />
 
-      <div>
-        <input
-          type="email"
-          placeholder="メールアドレス"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-      </div>
-
-      <div>
-        <input
-          type="password"
-          placeholder="パスワード"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-      </div>
+      <CommonInput
+        type="password"
+        placeholder="パスワード"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+      />
 
       {/* <button type="submit">ログイン</button>
       </form>
@@ -90,13 +84,18 @@ export default function LoginPage() {
   );
 } */}
 
-      <div>
+      <div className="w-full max-w-[300px]">
         <CommonButton label="ログイン" href="/protected" />
       </div>
 
-      {/* </form> */}
+      {/* </新規会員登録form> */}
 
-      <CommonButton label="新規会員登録はこちら" href="/auth/signup" />
+      <Link
+        href="/auth/signup"
+        className="block text-[#66C2B2] text-center text-lg font-bold hover:underline pt-2"
+      >
+        新規会員登録はこちら
+      </Link>
     </main>
   );
 }
