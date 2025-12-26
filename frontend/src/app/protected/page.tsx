@@ -1,15 +1,23 @@
-import Link from "next/link";
+//Frame3:ホーム画面
+"use client";
+
 import Image from "next/image";
+import BottomNav from "@/components/ui/BottomNav";
+import ReminderCard from "@/components/ui/ReminderCard";
 
 export default function HomePage() {
   return (
-    <main>
-      <header>
-        <h1>Frame3：LLM画面</h1>
-      </header>
-
+    <main className="relative min-h-screen w-full pb-24 flex flex-col items-center overflow-x-hidden">
+      {/*リマインドセクション */}
+      <section className="w-full px-6 mt-4 space-y-4">
+        <ReminderCard
+          iconPath="/information_icon.png"
+          title="Next Chk-up"
+          description="3か月に一度の定期健診の時期です"
+        />
+      </section>
+      {/*キャラクター表示 */}
       <section>
-        <p>Today</p>
         <div>
           <Image
             src="/tooth_character.png"
@@ -27,18 +35,9 @@ export default function HomePage() {
           <p>リマインド</p>
         </div>
       </section>
-
-      <hr />
       <nav>
-        <Link href="/protected">
-          <button type="button">🏠 ホーム</button>
-        </Link>
-        <Link href="/protected/reservations/calendar">
-          <button type="button">📅 カレンダー</button>
-        </Link>
-        <Link href="/protected/documents">
-          <button type="button">📷 記録</button>
-        </Link>
+        {/* 共通ナビゲーション */}
+        <BottomNav />
       </nav>
     </main>
   );
