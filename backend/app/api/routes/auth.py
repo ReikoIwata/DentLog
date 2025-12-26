@@ -1,16 +1,39 @@
-# app/api/routes/auth.py
-
 from fastapi import APIRouter, Depends
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.api.deps import get_current_user
+from app.db.session import get_db
 from app.models.user import User
+from app.schemas.user import UserResponse
 
-router = APIRouter()
+router = APIRouter(tags=["auth"])
 
-@router.get("/me")
-async def read_me(current_user: User = Depends(get_current_user)):
-    return {
-        "id": current_user.id,
-        "uid": current_user.uid,
-        "email": current_user.email,
-        "name": current_user.name,
-    }
+
+# =========================
+# POST /auth/signup
+# =========================
+@router.post("/signup", response_model=UserResponse)
+async def signup(
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Firebase 認証後に呼ばれる初回同期用 API
+
+    - Firebase ID Token を検証
+    - ユーザーがいなければ作成
+    - 既にいればそのまま返す
+    """
+    return current_user
+
+
+# =========================
+# GET /auth/me
+# =========================
+@router.get("/me", response_model=UserResponse)
+async def read_me(
+    current_user: User = Depends(get_current_user),
+):
+    """
+    ログイン中ユーザー情報取得 API
+    """
+    return current_user
