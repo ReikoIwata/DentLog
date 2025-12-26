@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.security import HTTPBearer
 from typing import List
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -9,10 +10,19 @@ from app.models.calendar_event import CalendarEvent
 from app.schemas.calendar import EventCreate, EventUpdate, EventResponse
 from app.db.session import get_db
 
-router = APIRouter()
+security = HTTPBearer()
+
+router = APIRouter(
+    prefix="/calendar", 
+    tags=["events"], 
+    dependencies=[Depends(security)] # 🔐 これを追加
+)
 
 # ---------- GET: 指定日のイベント取得 ----------
-@router.get("/events/{date}", response_model=List[EventResponse])
+@router.get("/events/{date}",
+             response_model=List[EventResponse],
+              dependencies=[Depends(security)]
+             )
 async def get_events(
     date: str,
     current_user: User = Depends(get_current_user),
@@ -28,7 +38,10 @@ async def get_events(
 
 
 # ---------- POST: イベント登録 ----------
-@router.post("/events", response_model=EventResponse)
+@router.post("/events", 
+             response_model=EventResponse,
+              dependencies=[Depends(security)]
+             )
 async def create_event(
     payload: EventCreate,
     current_user: User = Depends(get_current_user),
@@ -49,7 +62,10 @@ async def create_event(
 
 
 # ---------- PUT: イベント更新 ----------
-@router.put("/events/{event_id}", response_model=EventResponse)
+@router.put("/events/{event_id}", 
+            response_model=EventResponse,
+            dependencies=[Depends(security)]
+            )
 async def update_event(
     event_id: int,
     payload: EventUpdate,
@@ -79,7 +95,9 @@ async def update_event(
 
 
 # ---------- DELETE: イベント削除 ----------
-@router.delete("/events/{event_id}")
+@router.delete("/events/{event_id}",
+               dependencies=[Depends(security)]
+               )
 async def delete_event(
     event_id: int,
     current_user: User = Depends(get_current_user),
