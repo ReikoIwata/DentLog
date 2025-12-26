@@ -1,5 +1,7 @@
 //Frame 12: アップロード済み画像//
+"use client";
 import CommonButton from "@/components/ui/CommonButton";
+import BottomNav from "@/components/ui/BottomNav";
 
 export default function DocumentListPage() {
   return (
@@ -25,6 +27,10 @@ export default function DocumentListPage() {
       <br />
       <br />
       <CommonButton label="戻る" href="/protected" />
+      <nav>
+        {/* 共通ナビゲーション */}
+        <BottomNav />
+      </nav>
     </main>
   );
 }
