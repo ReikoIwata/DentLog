@@ -1,40 +1,70 @@
 //Frame3:ホーム画面
 "use client";
-
+import { useState } from "react";
 import Image from "next/image";
 import BottomNav from "@/components/ui/BottomNav";
 import ReminderCard from "@/components/ui/ReminderCard";
 
 export default function HomePage() {
+  // カードを表示するかどうかのフラグ
+  const [showMessage, setShowMessage] = useState(false);
+  // LLMからの返答を想定したメッセージ
+  const [message, setMessage] = useState("SAMPLEメッセージ");
+  const [isAnimating, setIsAnimating] = useState(false);
+  const handleCharacterClick = () => {
+    // クリックするたびに出したり消したりする（トグル）
+    setShowMessage(!showMessage);
+    setIsAnimating(true);
+    setTimeout(() => setIsAnimating(false), 300);
+
+    // TODO: ここでLLMのAPIを叩いて setMessage(res.data) する
+  };
+
   return (
-    <main className="relative min-h-screen w-full pb-24 flex flex-col items-center overflow-x-hidden">
+    <main className="relative h-screen w-full flex flex-col items-center overflow-hidden">
       {/*リマインドセクション */}
-      <section className="w-full px-6 mt-4 space-y-4">
-        <ReminderCard
-          iconPath="/information_icon.png"
-          title="Next Chk-up"
-          description="3か月に一度の定期健診の時期です"
-        />
-      </section>
-      {/*キャラクター表示 */}
-      <section>
-        <div>
-          <Image
-            src="/tooth_character.png"
-            alt="中央キャラクター"
-            width={420}
-            height={420}
-            style={{ height: "auto" }} // アスペクト比を維持するための指定
-            priority
+      <section className="w-full flex justify-center mt-4 z-10">
+        <div className="w-full max-w-md px-6">
+          <ReminderCard
+            iconPath="/information_icon.png"
+            title="Next Chk-up"
+            description="〇月〇日に健診の予約があります"
           />
         </div>
       </section>
-
-      <section>
-        <div>
-          <p>リマインド</p>
+      {/*キャラクター表示 */}
+      <section onClick={handleCharacterClick} role="button">
+        <div
+          className={`
+      relative w-full h-full max-h-[300px]
+      flex items-center justify-center
+      transition-transform duration-300
+      ${isAnimating ? "scale-95 -translate-y-2" : "scale-100 translate-y-0"}
+    `}
+        >
+          <Image
+            src="/tooth_character.png"
+            alt="中央キャラクター"
+            width={350}
+            height={350}
+            priority
+          />
         </div>
+
+        {/* セリフ・リマインドカード*/}
+
+        {showMessage && (
+          <div className="w-full flex justify-center animate-in fade-in slide-in-from-top-4 duration-300">
+            <div className="w-full max-w-md px-6">
+              <ReminderCard
+                title="歯ちゃんからのメッセージ"
+                description={message}
+              />
+            </div>
+          </div>
+        )}
       </section>
+
       <nav>
         {/* 共通ナビゲーション */}
         <BottomNav />
