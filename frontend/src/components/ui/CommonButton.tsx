@@ -1,10 +1,10 @@
 import Link from "next/link";
-
 interface ButtonProps {
-  label: string; // ボタンに表示する文字
-  href?: string; // 遷移先URL（あればLinkとして動作）
-  onClick?: () => void; // クリック時の処理（予約OK時など）
-  type?: "button" | "submit"; // フォーム用か通常のボタンか
+  label: string;
+  href?: string;
+  onClick?: () => void;
+  type?: "button" | "submit";
+  className?: string; 
 }
 
 export default function CommonButton({
@@ -12,32 +12,36 @@ export default function CommonButton({
   href,
   onClick,
   type = "button",
+  className = "", 
 }: ButtonProps) {
-  // ボタンの本体
   const ButtonElement = (
     <button
       type={type}
       onClick={onClick}
       style={{
-        padding: "10px 20px",
+        padding: "15px 20px",
         cursor: "pointer",
-        backgroundColor: "#66C2B2", 
-        color: "white", 
+        backgroundColor: "#7dd3c0",
+        color: "white",
         border: "none",
-        borderRadius: "25px", 
-        fontWeight: "bold", 
+        borderRadius: "30px",
+        fontWeight: "bold",
         fontSize: "16px",
-        display: "inline-block",
-        textAlign: "center",
+        width: "100%",
       }}
+      className={className} // 外からの指定を反映
     >
       {label}
     </button>
   );
 
-  // hrefがある場合はLinkでラップし、ない場合はそのままボタンを返す
   if (href) {
-    return <Link href={href}>{ButtonElement}</Link>;
+    // Link自体に幅を持たせる w-full などの指定
+    return (
+      <Link href={href} className={`block w-full ${className}`}>
+        {ButtonElement}
+      </Link>
+    );
   }
 
   return ButtonElement;
