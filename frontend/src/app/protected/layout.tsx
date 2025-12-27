@@ -1,4 +1,4 @@
-import AuthGuard from "./AuthGuard";
+import AuthGuard from "../../../lib/auth/AuthGuard";
 
 export default function ProtectedLayout({
   children,
