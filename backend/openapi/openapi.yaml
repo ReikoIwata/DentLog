@@ -220,6 +220,8 @@ paths:
 
   /calendar/events:
     post:
+      security:
+        - FirebaseAuth: []
       summary: 指定日のイベント（健診 or 治療）を登録
       requestBody:
         required: true
@@ -266,6 +268,8 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
 
     get:
+      security:
+        - FirebaseAuth: []
       summary: カレンダー表示用イベント一覧取得（健診：青、受診：赤）
       responses:
         "200":
