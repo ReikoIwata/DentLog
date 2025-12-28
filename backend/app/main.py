@@ -9,12 +9,14 @@ from app.api.routes import auth as auth_router  # ★ 追加
 
 app = FastAPI()
 
+
 # =========================
 # Startup
 # =========================
 @app.on_event("startup")
 def startup():
     initialize_firebase()
+
 
 # =========================
 # Router
@@ -38,12 +40,14 @@ app.add_middleware(
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 
+
 # =========================
 # Health
 # =========================
 @app.get("/")
 async def health():
     return {"status": "ok"}
+
 
 @app.get("/health/db")
 async def health_db():
@@ -55,18 +59,22 @@ async def health_db():
     await conn.close()
     return {"status": "ok"}
 
+
 @app.get("/db-check")
 async def db_check():
     try:
         from app.db.session import async_session
+
         async with async_session() as session:
             result = await session.execute(text("SELECT 1"))
             return {"db": result.scalar()}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-# ========================= 
-# Calendar API 
-# ========================= 
+
+# =========================
+# Calendar API
+# =========================
 from app.api.routes import calendar_event
-app.include_router(calendar_event.router, prefix="/calendar", tags=["events"])
+
+app.include_router(calendar_event.router)
