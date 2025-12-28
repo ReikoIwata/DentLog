@@ -4,9 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import CommonButton from "@/components/ui/CommonButton";
 import CommonInput from "@/components/ui/CommonInput";
-import { createUserWithEmailAndPassword } from "firebase/auth";
-import { auth } from "../../../../lib/firebase";
 import { useRouter } from "next/navigation";
+import { validateSignupInput } from "../../../../lib/auth/validateSignup";
+import { signupUser } from "../../../../lib/auth/signup";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -18,51 +18,18 @@ export default function SignupPage() {
   const handleSignup = async () => {
   setError(null);
 
-  // 入力バリデーション
-  if (!name || !email || !password) {
-    setError("すべての項目を入力してください");
-    return;
-  }
-
-  if (!email.includes("@")) {
-    setError("正しいメールアドレス形式で入力してください");
-    return;
-  }
-
-  if (password.length < 6) {
-    setError("パスワードは6文字以上で入力してください");
-    return;
-  }
-
-  try {
-    // Firebase Auth：主処理
-    const userCredential = await createUserWithEmailAndPassword(
-      auth,
-      email,
-      password
-    );
-
-    const token = await userCredential.user.getIdToken();
-
-    // backend 登録：失敗してもwarnで止める
-    try {
-      const res = await fetch("http://localhost:8000/auth/signup", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ name, email }),
-      });
-
-      if (!res.ok) {
-        console.warn("backend signup failed:", res.status);
-      }
-    } catch (e) {
-      console.warn("backend signup error:", e);
+  // バリデーションをlib/auth/validateに出す
+  const validationError = validateSignupInput(name, email, password);
+    if (validationError) {
+      setError(validationError);
+      return;
     }
 
-    // ===== 登録成功 → Frame13 完了画面 =====
+  try {
+    //FIrebaseによるsignup処理をlib/auth/signupに出す
+    await signupUser({ name, email, password });
+
+    // === 登録成功 → Frame13 完了画面 ===
     router.push("/auth/signup/complete");
 
   } catch (err: any) {
@@ -104,7 +71,7 @@ export default function SignupPage() {
       </div>
 
       {/* エラーメッセージ */}
-      {error && <p className="text-red-500 text-sm">{error}</p>}
+      {error && <p className="text-rose-300 text-sm">{error}</p>}
 
       {/* ボタンエリア：親divでサイズを制限 */}
       <div className="w-full max-w-[300px] pt-4 space-y-6">
