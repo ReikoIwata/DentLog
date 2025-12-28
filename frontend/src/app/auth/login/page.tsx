@@ -2,11 +2,11 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { signInWithEmailAndPassword } from "firebase/auth";
-import { auth } from "../../../../lib/firebase";
 import CommonButton from "@/components/ui/CommonButton";
 import CommonInput from "@/components/ui/CommonInput";
 import { useRouter } from "next/navigation"; 
+import { loginUser } from "../../../../lib/auth/login";
+import { validateLoginInput } from "../../../../lib/auth/validateLogin";
 
 export default function LoginPage() {
   const router = useRouter(); 
@@ -16,43 +16,20 @@ export default function LoginPage() {
 
   const handleLogin = async () => {
     setError(null);
-    // バリデーション①：メルアドとパスどちらも入れないとエラーを返す
-    if (!email || !password) {
-      setError("メールアドレスとパスワードを入力してください");
+  
+    // バリデーションエラーをvalidateLoginInputに集約
+    const validationError = validateLoginInput(email, password);
+    if (validationError) {
+      setError(validationError);
       return;
     }
-    // バリデーション②：メルアドに@がないとエラーを返す
-    if (!email.includes("@")) {
-      setError("正しいメールアドレス形式で入力してください");
-      return;
-    }
+
     try {
-    const userCredential = await signInWithEmailAndPassword(
-      auth,
-      email,
-      password
-    );
-
-    // 検証用：tokenが返ることをコンソール画面で確認
-    const token = await userCredential.user.getIdToken();
-    console.log("ID TOKEN:", token);
-
-    // backend疎通用fetch
-    const res = await fetch("http://localhost:8000/auth/me", {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
-    
-    //POSTに失敗したらエラーを返す
-    if (!res.ok) {
-      setError("サーバーとの通信に失敗しました");
-        return;
-      }
-
+    await loginUser( { email,password });
+      // 認証成功 → protected画面へ遷移できる
       router.push("/protected");
     } catch (err: any) {
-      // Firebase Auth エラー
+      // Firebase Auth/backend エラーの場合はerror
       console.error(err);
 
       if (err.code === "auth/invalid-credential") {
@@ -84,7 +61,7 @@ export default function LoginPage() {
 
       {/* ★ バリデーション / エラーメッセージ表示 */}
 {error && (
-  <p className="text-red-500 text-sm text-center">{error}</p>
+  <p className="text-rose-400 text-sm text-center">{error}</p>
 )}
 
       <div className="w-full max-w-[300px]">
