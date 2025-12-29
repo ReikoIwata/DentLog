@@ -1,6 +1,7 @@
 import asyncio
-from seed_users import seed_users
-from seed_calendar_events import seed_calendar_events
+from app.seed.seed_users import seed_users
+from app.seed.seed_calendar_events import seed_calendar_events
+
 
 async def run_all():
     print("Seeding start...")
