@@ -5,8 +5,8 @@ import { useState } from "react";
 import CommonButton from "@/components/ui/CommonButton";
 import CommonInput from "@/components/ui/CommonInput";
 import { useRouter } from "next/navigation"; 
-import { loginUser } from "../../../../lib/auth/login";
-import { validateLoginInput } from "../../../../lib/auth/validateLogin";
+import { loginUser } from "@/lib/auth/login";
+import { validateLoginInput } from "@/lib/auth/validateLogin";
 
 export default function LoginPage() {
   const router = useRouter(); 
