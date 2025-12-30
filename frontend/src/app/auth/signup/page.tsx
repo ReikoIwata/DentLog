@@ -1,48 +1,24 @@
 //Frame2:新規会員登録
 "use client";
-import { useState } from "react";
+
 import Link from "next/link";
 import CommonButton from "@/components/ui/CommonButton";
 import CommonInput from "@/components/ui/CommonInput";
-import { useRouter } from "next/navigation";
-import { validateSignupInput } from "@/lib/auth/validators/validateSignup";
-import { signupUser } from "@/lib/auth/signup";
+import { useSignup  } from "@/lib/auth/useSignup";
+import { authErrorTextClass } from "@/styles/auth";
 
 export default function SignupPage() {
-  const router = useRouter();
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+ const {
+  name, 
+  email, 
+  password, 
+  error,
+  setName,
+  setEmail,
+  setPassword,
+  handleSignup,
+} = useSignup();
 
-  const handleSignup = async () => {
-  setError(null);
-
-  // バリデーションをlib/auth/validateに出す
-  const validationError = validateSignupInput(name, email, password);
-    if (validationError) {
-      setError(validationError);
-      return;
-    }
-
-  try {
-    //FIrebaseによるsignup処理をlib/auth/signupに出す
-    await signupUser({ name, email, password });
-
-    // === 登録成功 → Frame13 完了画面 ===
-    router.push("/auth/signup/complete");
-
-  } catch (err: any) {
-    console.error(err);
-
-    if (err.code === "auth/email-already-in-use") {
-      setError("このメールアドレスは既に登録されています");
-    } else {
-      setError("登録に失敗しました");
-    }
-  }
-};
-    
   return (
     /* ログイン画面と共通のレイアウト設定 */
     <main className="flex-1 w-full flex flex-col items-center justify-center px-8 space-y-4">
@@ -71,7 +47,7 @@ export default function SignupPage() {
       </div>
 
       {/* エラーメッセージ */}
-      {error && <p className="text-rose-300 text-sm">{error}</p>}
+      {error && <p className={authErrorTextClass}>{error}</p>}
 
       {/* ボタンエリア：親divでサイズを制限 */}
       <div className="w-full max-w-[300px] pt-4 space-y-6">
