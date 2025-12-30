@@ -16,31 +16,6 @@ export default function LoginPage() {
   setPassword,
   handleLogin,
   } = useLogin();
-  
-    // バリデーションエラーをvalidateLoginInputに集約
-    // const validationError = validateLoginInput(email, password);
-    // if (validationError) {
-    //   setError(validationError);
-    //   return;
-    // }
-
-    // try {
-    // await loginUser( { email,password });
-    //   // 認証成功 → protected画面へ遷移できる
-    //   router.push("/protected");
-    // } catch (err: any) {
-    //   // Firebase Auth/backend エラーの場合はerror
-    //   console.error(err);
-
-    //   if (err.code === "auth/invalid-credential") {
-    //     setError("メールアドレスまたはパスワードが違います");
-    //   } else if (err.code === "auth/user-not-found") {
-    //     setError("ユーザーが存在しません");
-    //   } else {
-    //     setError("ログインに失敗しました");
-    //   }
-    // }
-  // };
 
   return (
     <main className="flex-1 w-full flex flex-col items-center justify-center px-8 space-y-4">
