@@ -5,8 +5,8 @@ import Link from "next/link";
 import CommonButton from "@/components/ui/CommonButton";
 import CommonInput from "@/components/ui/CommonInput";
 import { useRouter } from "next/navigation";
-import { validateSignupInput } from "../../../../lib/auth/validateSignup";
-import { signupUser } from "../../../../lib/auth/signup";
+import { validateSignupInput } from "@/lib/auth/validateSignup";
+import { signupUser } from "@/lib/auth/signup";
 
 export default function SignupPage() {
   const router = useRouter();
