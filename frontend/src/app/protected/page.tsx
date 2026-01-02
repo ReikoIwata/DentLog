@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import BottomNav from "@/components/ui/BottomNav";
 import ReminderCard from "@/components/ui/ReminderCard";
+import { getAiAdvice } from "@/lib/api/llm";
 
 export default function HomePage() {
   // カードを表示するかどうかのフラグ
@@ -11,13 +12,22 @@ export default function HomePage() {
   // LLMからの返答を想定したメッセージ
   const [message, setMessage] = useState("SAMPLEメッセージ");
   const [isAnimating, setIsAnimating] = useState(false);
-  const handleCharacterClick = () => {
-    // クリックするたびに出したり消したりする（トグル）
-    setShowMessage(!showMessage);
+  const handleCharacterClick = async () => {
+    // 表示は必ずON（トグルしない）
+    setShowMessage(true);
+
+    // 先にローディング文言を入れる
+    setMessage("歯ちゃんが考え中…🦷💭");
+
     setIsAnimating(true);
     setTimeout(() => setIsAnimating(false), 300);
 
-    // TODO: ここでLLMのAPIを叩いて setMessage(res.data) する
+    try {
+      const res = await getAiAdvice();
+      setMessage(res.data.message);
+    } catch (error) {
+      setMessage("今はちょっと考え中みたい…🦷");
+    }
   };
 
   return (
