@@ -63,6 +63,10 @@ export default function HomePage() {
             width={350}
             height={350}
             priority
+            className={`
+              transition-opacity duration-300
+              ${loading ? "opacity-60" : "opacity-100"}
+            `}
           />
         </div>
 
