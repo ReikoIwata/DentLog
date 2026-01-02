@@ -12,7 +12,10 @@ export default function HomePage() {
   // LLMからの返答を想定したメッセージ
   const [message, setMessage] = useState("SAMPLEメッセージ");
   const [isAnimating, setIsAnimating] = useState(false);
+  const [loading, setLoading] = useState(false);
   const handleCharacterClick = async () => {
+    if (loading) return; // ← 連打防止
+    setLoading(true);
     // 表示は必ずON（トグルしない）
     setShowMessage(true);
 
@@ -27,6 +30,8 @@ export default function HomePage() {
       setMessage(res.data.message);
     } catch (error) {
       setMessage("今はちょっと考え中みたい…🦷");
+    } finally {
+      setLoading(false);
     }
   };
 
