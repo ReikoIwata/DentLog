@@ -1,7 +1,7 @@
-//Frame1:ログイン画面
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+<<<<<<< Updated upstream
 import CommonButton from "@/components/ui/CommonButton";
 import CommonInput from "@/components/ui/CommonInput";
 import { useLogin } from "@/lib/auth/useLogin"; 
@@ -53,3 +53,62 @@ export default function LoginPage() {
     </main>
   );
 }
+=======
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { auth } from "../../../../lib/firebase";
+import { useRouter } from "next/navigation";
+
+export default function LoginPage() {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault(); // ★ これ必須（勝手な遷移を止める）
+    setError("");
+
+    try {
+      const userCredential = await signInWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
+      console.log("LOGIN user:", userCredential.user);
+      console.log("auth.currentUser after login:", auth.currentUser);
+
+      // ★ ログイン成功後にだけ遷移
+      router.push("/protected");
+    } catch (err) {
+      console.error(err);
+      setError("ログインに失敗しました");
+    }
+  };
+
+  return (
+    <main>
+      <h1>ログイン</h1>
+
+      <form onSubmit={handleLogin}>
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="メール"
+        />
+        <input
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="パスワード"
+        />
+
+        <button type="submit">ログイン</button>
+      </form>
+
+      {error && <p style={{ color: "red" }}>{error}</p>}
+    </main>
+  );
+}
+>>>>>>> Stashed changes
