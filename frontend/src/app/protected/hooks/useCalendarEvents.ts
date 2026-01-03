@@ -21,7 +21,6 @@ export function useCalendarEvents(): CalendarEventsState {
 
         const token = await user.getIdToken();
 
-        // 今日の日付で取得する
         const today = new Date().toISOString().slice(0, 10);
 
         const res = await fetch(
@@ -39,7 +38,16 @@ export function useCalendarEvents(): CalendarEventsState {
 
         const data = await res.json();
         console.log("calendar events:", data);
-        setEvents(data);
+
+        const normalizedEvents: CalendarEvent[] = data.map((e: any) => ({
+          event_date: e.date, 
+          type: e.type,
+          memo: e.memo,
+          id: e.id,
+          user_id: e.user_id,
+        }));
+
+        setEvents(normalizedEvents); 
       } catch (e) {
         setError("カレンダー取得に失敗しました");
       } finally {
