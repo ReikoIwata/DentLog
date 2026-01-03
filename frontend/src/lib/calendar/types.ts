@@ -1,6 +1,10 @@
-export type CalendarEvent = {
-event_date:string | Date;// backend から ISO 文字列で来る前提
-};
+export type ReminderMode =
+  | "normal"
+  | "before7"
+  | "before1"
+  | "today";
 
-export type ReminderMode ="normal" |"before7" |"before1";
+export type CalendarEvent = {
+  event_date: string; // ISO文字列
+};
 

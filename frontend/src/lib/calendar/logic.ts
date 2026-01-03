@@ -31,6 +31,7 @@ export function getNextCheckupReminder(
 
   if (diffDays === 7) return { mode: "before7", dateText: null };
   if (diffDays === 1) return { mode: "before1", dateText: null };
+  if (diffDays === 0) return { mode: "today", dateText: null };
 
   return {
     mode: "normal",

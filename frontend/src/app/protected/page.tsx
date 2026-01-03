@@ -1,44 +1,48 @@
 //Frame3:ホーム画面
 "use client";
+import { useState } from "react";
 import Image from "next/image";
 import BottomNav from "@/components/ui/BottomNav";
 import ReminderCard from "@/components/ui/ReminderCard";
 import { useNextCheckupReminder } from "./hooks/useNextCheckupReminder";
-import { CalendarEvent } from "@/lib/calendar/types";
-import { useState } from "react";
+import { useCalendarEvents } from "./hooks/useCalendarEvents";
 
 export default function HomePage() {
-  const events: CalendarEvent[] = [];// 仮のデータ
+  // リマインド
+  const { events, isLoading: isEventsLoading } = useCalendarEvents();
+  const {
+    message: reminderMessage,
+    isLoading: isReminderLoading,
+  } = useNextCheckupReminder(events);
+
+  const isLoading = isEventsLoading || isReminderLoading;
 
   // カードを表示するかどうかのフラグ
-  const { message: reminderMessage } = useNextCheckupReminder(events);
-
-  // LLMからの返答を想定したメッセージ
   const [showMessage, setShowMessage] = useState(false);
+  // LLMからの返答を想定したメッセージ
+  const [message, setMessage] = useState("SAMPLEメッセージ");
   const [isAnimating, setIsAnimating] = useState(false);
-  // LLMやキャラクターが話すメッセージ
-  const [characterMessage, setCharacterMessage] = useState("SAMPLEメッセージ");
   const handleCharacterClick = () => {
     // クリックするたびに出したり消したりする（トグル）
     setShowMessage(!showMessage);
     setIsAnimating(true);
     setTimeout(() => setIsAnimating(false), 300);
-    setCharacterMessage(reminderMessage);
-  };
 
     // TODO: ここでLLMのAPIを叩いて setMessage(res.data) する
+  };
+
   return (
     <main className="relative h-screen w-full flex flex-col items-center overflow-hidden">
       {/*リマインドセクション */}
-      <div>
       <section className="w-full flex justify-center mt-4 z-10">
+        <div className="w-full max-w-md px-6">
           <ReminderCard
             iconPath="/information_icon.png"
             title="Next Chk-up"
-            description={reminderMessage}
+            description={isLoading ? "読み込み中..." : reminderMessage}
           />
+        </div>
       </section>
-      </div>
       {/*キャラクター表示 */}
       <section onClick={handleCharacterClick} role="button">
         <div
@@ -65,7 +69,7 @@ export default function HomePage() {
             <div className="w-full max-w-md px-6">
               <ReminderCard
                 title="歯ちゃんからのメッセージ"
-                description={characterMessage}
+                description={message}
               />
             </div>
           </div>
