@@ -43,7 +43,7 @@ export default function ReservationTimePage() {
 
         {/* 今後ここに「治療 / 健診」「時間選択UI」をいれる*/}
         <div className="placeholder">
-          時間選択UI（この後、実装いたします🦷）
+          時間選択 △▽ UI（この後、実装いたします）
         </div>
       </section>
 
