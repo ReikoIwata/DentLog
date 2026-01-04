@@ -9,11 +9,12 @@ logger = logging.getLogger(__name__)
 client = OpenAI(api_key=settings.openai_api_key)
 
 def generate_ai_advice(request_data) -> str:
-    # ログ出力
+    # NOTE: MVPでは単発のアドバイス生成のみ対応
     logger.info(f"AI生成リクエスト: user={request_data.username}")
     
     try:
         # ここで本物のAIを呼び出す
+        # TODO: 将来的にモデル名を env から切り替えられるようにする
         response = client.chat.completions.create(
             model="gpt-4o-mini",
             messages=[
@@ -39,6 +40,6 @@ def generate_ai_advice(request_data) -> str:
         return advice_text
 
     except Exception as e:
-        # print ではなく logger.error を使う（スタックトレースも出す）
+        # NOTE: AI API 失敗時でもUXを落とさないため、固定文言を返す
         logger.error(f"AI生成エラー: user={request_data.username}, error={str(e)}", exc_info=True)
         return "通信エラーかな？でも、歯磨きは忘れずにね！🦷"
