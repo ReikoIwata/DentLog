@@ -4,8 +4,19 @@ import { useState } from "react";
 import Image from "next/image";
 import BottomNav from "@/components/ui/BottomNav";
 import ReminderCard from "@/components/ui/ReminderCard";
+import { useNextCheckupReminder } from "./hooks/useNextCheckupReminder";
+import { useCalendarEvents } from "./hooks/useCalendarEvents";
 
 export default function HomePage() {
+  // リマインド
+  const { events, isLoading: isEventsLoading } = useCalendarEvents();
+  const {
+    message: reminderMessage,
+    isLoading: isReminderLoading,
+  } = useNextCheckupReminder(events);
+
+  const isLoading = isEventsLoading || isReminderLoading;
+
   // カードを表示するかどうかのフラグ
   const [showMessage, setShowMessage] = useState(false);
   // LLMからの返答を想定したメッセージ
@@ -28,7 +39,7 @@ export default function HomePage() {
           <ReminderCard
             iconPath="/information_icon.png"
             title="Next Chk-up"
-            description="〇月〇日に健診の予約があります"
+            description={isLoading ? "読み込み中..." : reminderMessage}
           />
         </div>
       </section>

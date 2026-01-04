@@ -1,4 +1,3 @@
-//Frame1:ログイン画面
 "use client";
 import Link from "next/link";
 import { useState } from "react";
