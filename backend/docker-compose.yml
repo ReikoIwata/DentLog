@@ -24,6 +24,7 @@ services:
     environment:
       PYTHONPATH: /app
       GOOGLE_APPLICATION_CREDENTIALS: /app/credentials/firebase-service-account.json
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
     depends_on:
       db:
         condition: service_healthy
