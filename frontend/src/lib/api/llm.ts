@@ -19,7 +19,13 @@ export async function getAiAdvice(): Promise<AdviceResponse> {
 
   const token = await user.getIdToken();
 
-  const res = await fetch("http://localhost:8000/advice/ai", {
+  const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+
+  if (!API_BASE_URL) {
+    throw new Error("API_BASE_URL is not defined");
+  }
+
+  const res = await fetch(`${API_BASE_URL}/advice/ai`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
