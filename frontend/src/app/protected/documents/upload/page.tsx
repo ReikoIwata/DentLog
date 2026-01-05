@@ -1,7 +1,11 @@
-//Frame4:新規アップロード画面
+"use client";
+
+import { useState } from "react";
 import CommonButton from "@/components/ui/CommonButton";
 
 export default function DocumentUploadPage() {
+  const [file, setFile] = useState<File | null>(null);
+
   return (
     <main style={{ textAlign: "center" }}>
       <h1>Frame 4: 画像選択</h1>
@@ -12,6 +16,12 @@ export default function DocumentUploadPage() {
         accept="image/*"
         id="fileInput"
         style={{ display: "none" }}
+        onChange={(e) => {
+          if (e.target.files && e.target.files[0]) {
+            setFile(e.target.files[0]);
+            console.log(e.target.files[0]); // ← 動作確認用
+          }
+        }}
       />
 
       <label
@@ -30,7 +40,7 @@ export default function DocumentUploadPage() {
         📸 ここをクリック
       </label>
 
-      <p>ファイル参照</p>
+      <p>{file ? file.name : "ファイル未選択"}</p>
 
       <CommonButton label="アップロードを確定" href="/protected/documents" />
       <br />
