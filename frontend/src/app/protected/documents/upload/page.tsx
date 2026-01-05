@@ -7,7 +7,15 @@ export default function DocumentUploadPage() {
       <h1>Frame 4: 画像選択</h1>
       <p>スマホのフォルダから該当画像選択</p>
 
-      <div
+      <input
+        type="file"
+        accept="image/*"
+        id="fileInput"
+        style={{ display: "none" }}
+      />
+
+      <label
+        htmlFor="fileInput"
         style={{
           width: "200px",
           height: "200px",
@@ -16,10 +24,11 @@ export default function DocumentUploadPage() {
           alignItems: "center",
           justifyContent: "center",
           margin: "20px",
+          cursor: "pointer",
         }}
       >
-        📸 カメラアイコン
-      </div>
+        📸 ここをクリック
+      </label>
 
       <p>ファイル参照</p>
 
