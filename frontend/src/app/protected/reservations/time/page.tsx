@@ -9,26 +9,30 @@ import { createCalendarEvent } from "@/lib/api/calendar";
 
 type EventType = "治療" | "定期健診" | null;
 
+const CHARACTER_NORMAL = "/tooth_whichi.png";
+const CHARACTER_SUCCESS = "/tooth_success.png";
+const LIGHT_GREEN = "#e8f5e9";
+
 export default function ReservationTimePage() {
   const params = useSearchParams();
-  const router = useRouter();
 
-  //  URL から日付取得
+
+  // ===== URL から日付取得 =====
   const date = params.get("date"); // yyyy-mm-dd
   if (!date) {
     return <p>日付が取得できませんでした</p>;
   }
 
-  // state
+  // ===== state =====
   const [eventType, setEventType] = useState<EventType>(null);
   const [hour, setHour] = useState(10);
   const [minute, setMinute] = useState(0);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [isSuccess, setIsSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // 登録処理
+  // ===== 登録処理 =====
   const handleSubmit = async () => {
     if (!eventType) {
       setErrorMessage("治療か健診を選択してください");
@@ -37,120 +41,165 @@ export default function ReservationTimePage() {
 
     setIsSubmitting(true);
     setErrorMessage(null);
-    setSuccessMessage(null);
 
-    try {
       const eventDateTime = `${date}T${String(hour).padStart(2, "0")}:${String(
         minute
       ).padStart(2, "0")}:00+09:00`;
-
+      
+      try {
       await createCalendarEvent({
         type: eventType,
+        title: eventType, //DBと型を合わせる
         date: eventDateTime,
         memo: null,
       });
 
-      setSuccessMessage(
-        `${date} ${hour}時${minute}分から${eventType}の予定を登録しました🦷`
-      );
-
-      // 成功後に confirm へ進めたい場合はここ
-      // router.push("/protected/reservations/confirm");
-    } catch (e) {
-      if (e instanceof Error) {
-      if (e.message === "unauthorized") {
+       setIsSuccess(true);
+    } catch (e: any) {
+      if (e?.status === 401) {
         setErrorMessage("ログインが必要です");
-      } else if (e.message === "validation") {
+      } else if (e?.status === 422) {
         setErrorMessage("入力内容に誤りがあります");
       } else {
         setErrorMessage("登録に失敗しました。もう一度お試しください");
       }
-    } else {
-      setErrorMessage("登録に失敗しました。もう一度お試しください");
+    } finally {
+      setIsSubmitting(false);
     }
-  } finally {
-    setIsSubmitting(false);
-  }
-};
+  };
 
 
-  // 表示用
+  // ===== 表示用 =====
   const [year, month, day] = date.split("-");
 
   return (
     <main className="reservation-time-page">
-      <h1>治療か健診を選んで時間を登録してね🦷</h1>
+    {/* ===== デフォルト歯ちゃん ===== */}
+    <div style={{ 
+      display: "flex", 
+      flexDirection: "column", 
+      alignItems: "center", // ① 中央配置
+      position: "relative",
+      marginTop: "20px" }}>
+        <img
+          src={isSuccess ? CHARACTER_SUCCESS : CHARACTER_NORMAL}
+          alt="歯のキャラクター"
+          style={{ 
+          width: 180, 
+          position: "relative",
+          zIndex: 1,         // ② 背面に配置
+          marginBottom: "-30px" // ② 下20%（約36px）をテキストと重ねて隠す
+             }}
+        />
+      </div>
+      
+     {!isSuccess ? (
+        <h1 style={{ textAlign: "center" }}>
+          治療か健診を選んで時間を登録してね🦷
+        </h1>
+      ) : (
 
-      <p>
+      <h1 style={{ textAlign: "center", color: "#2f9e44" }}>
+          {Number(month)}月{Number(day)}日 {hour}時{minute}分から
+          {eventType}の予定を登録しました🦷
+        </h1>
+      )}
+
+      <p style={{ textAlign: "center", marginTop: 8 }}>
         {Number(month)}月{Number(day)}日の予定
       </p>
 
-      {/* ===== 種別選択 ===== */}
-      <section>
-        <button
-          onClick={() => setEventType("治療")}
-          style={{
-            backgroundColor: eventType === "治療" ? "#ff6b6b" : "#eee",
-            color: eventType === "治療" ? "#fff" : "#999",
-            marginRight: 8,
-          }}
-        >
-          治療
-        </button>
-
-        <button
-          onClick={() => setEventType("定期健診")}
-          style={{
-            backgroundColor: eventType === "定期健診" ? "#4dabf7" : "#eee",
-            color: eventType === "定期健診" ? "#fff" : "#999",
-          }}
-        >
-          健診
-        </button>
-      </section>
-
-      {/* ===== 時刻選択 ===== */}
-      <section style={{ marginTop: 24 }}>
-        <h2>時間</h2>
-        <div style={{ fontSize: "2rem" }}>
-          {String(hour).padStart(2, "0")}:
-          {String(minute).padStart(2, "0")}
-        </div>
-
-        <div>
-          <button onClick={() => setHour((h) => (h + 1) % 24)}>▲ 時</button>
-          <button onClick={() => setMinute((m) => (m + 5) % 60)}>
-            ▲ 分
-          </button>
-        </div>
-
-        <div>
-          <button onClick={() => setHour((h) => (h + 23) % 24)}>▼ 時</button>
-          <button onClick={() => setMinute((m) => (m + 55) % 60)}>
-            ▼ 分
-          </button>
-        </div>
-      </section>
-
-      {/* ===== メッセージ ===== */}
-      {successMessage && (
-        <p style={{ color: "#2f9e44", marginTop: 16 }}>{successMessage}</p>
+      {/* ===== 治療か健診の選択 ===== */}
+      {!isSuccess && (
+        <section style={{ display: "flex", justifyContent: "center", gap: 16 }}>
+          <CircleButton
+            label="治療"
+            color="#ff6b6b"
+            selected={eventType === "治療"}
+            onClick={() => setEventType("治療")}
+          />
+          <CircleButton
+            label="健診"
+            color="#4dabf7"
+            selected={eventType === "定期健診"}
+            onClick={() => setEventType("定期健診")}
+          />
+        </section>
       )}
-      {errorMessage && (
-        <p style={{ color: "#e03131", marginTop: 16 }}>{errorMessage}</p>
+      
+      {/* ===== 時刻選択 ===== */}
+       {!isSuccess && (
+        <section style={{ textAlign: "center", marginTop: 24 }}>
+          <h2>時間</h2>
+          <div style={{ fontSize: "2.5rem", marginBottom: 8 }}>
+            {String(hour).padStart(2, "0")}:
+            {String(minute).padStart(2, "0")}
+          </div>
+
+          <div>
+            <button onClick={() => setHour((h) => (h + 1) % 24)}>▲ 時</button>
+            <button onClick={() => setMinute((m) => (m + 5) % 60)}>▲ 分</button>
+          </div>
+          <div>
+            <button onClick={() => setHour((h) => (h + 23) % 24)}>▼ 時</button>
+            <button onClick={() => setMinute((m) => (m + 55) % 60)}>
+              ▼ 分
+            </button>
+          </div>
+        </section>
+      )}
+      
+      {/* === エラー === */}
+     {errorMessage && (
+        <p style={{ color: "#e03131", textAlign: "center", marginTop: 16 }}>
+          {errorMessage}
+        </p>
       )}
 
       {/* ===== 登録ボタン ===== */}
-      <section style={{ marginTop: 24 }}>
-        <CommonButton
-          label={isSubmitting ? "登録中…" : "予約する"}
-          onClick={handleSubmit}
-          disabled={isSubmitting}
-        />
-      </section>
-
+      {!isSuccess && (
+        <section style={{ marginTop: 24 }}>
+          <CommonButton
+            label={isSubmitting ? "登録中…" : "登録OK"}
+            onClick={handleSubmit}
+            disabled={isSubmitting}
+          />
+        </section>
+      )}
+      
       {/* ===== 共通ナビ ===== */}
       <BottomNav />
     </main>
+  );
+}
+
+/* ===== 丸ボタン ===== */
+function CircleButton({
+  label,
+  color,
+  selected,
+  onClick,
+}: {
+  label: string;
+  color: string;
+  selected: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      style={{
+        width: 96,
+        height: 96,
+        borderRadius: "50%",
+        backgroundColor: selected ? color : "#eee",
+        color: selected ? "#fff" : "#999",
+        border: "none",
+        fontSize: 18,
+        fontWeight: "bold",
+      }}
+    >
+      {label}
+    </button>
   );
 }
