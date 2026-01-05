@@ -1,59 +1,99 @@
 //Frame5:カレンダー機能
-import Link from "next/link";
+"use client";
+// import Link from "next/link";
 import CommonButton from "@/components/ui/CommonButton";
 import BottomNav from "@/components/ui/BottomNav";
-export default function CalendarPage() {
+import { useRouter } from "next/navigation";
+import BigCalendar from "@/components/calendar/BigCalendar";
+import { mockEvents } from "@/lib/calendar/mock";
+
+
+export default function ReservationCalendarPage() {
+  const router = useRouter();
+//  export default function CalendarPage() {
+//   return (
+//     <main>
+//       <header>
+//         <h1>Frame:5カレンダー 一覧</h1>
+//       </header>
+
+//       <table border={1}>
+//         <thead>
+//           <tr>
+//             <th>日</th>
+//             <th>月</th>
+//             <th>火</th>
+//             <th>水</th>
+//             <th>木</th>
+//             <th>金</th>
+//             <th>土</th>
+//           </tr>
+//         </thead>
+//         <tbody>
+//           {/* カレンダーの中身（一部） */}
+//           <tr>
+//             <td>12</td>
+//             <td>
+//               {/* 13日をクリックすると時間選択へ */}
+//               <Link href="/protected/reservations/time">
+//                 <button type="button" style={{ color: "red" }}>
+//                   13 (予約する)
+//                 </button>
+//               </Link>
+//             </td>
+//             <td>14</td>
+//             <td>15</td>
+//             <td>16</td>
+//             <td>17</td>
+//             <td>18</td>
+//           </tr>
+//         </tbody>
+//       </table>
+
+//       <div>
+//         <p>凡例：🔴治療 🔵健診</p>
+//       </div>
+//       <BottomNav />
+//       <hr />
+      //  <nav>
+      //   <p>※プレミアム会員限定機能</p>
+      //   <CommonButton
+      //     label="家族のアカウントを追加"
+      //     href="/protected/premium"
+      //   />
+      //  </nav>
+//     </main>
+//   );
+// }
+
+  const handleSelectDate = (date: Date) => {
+    const ymd = date.toISOString().slice(0, 10);
+    router.push(`/protected/reservations/time?date=${ymd}`);
+  };
+
   return (
     <main>
       <header>
-        <h1>Frame:5カレンダー 一覧</h1>
+      <h1>カレンダー</h1>
       </header>
+      
 
-      <table border={1}>
-        <thead>
-          <tr>
-            <th>日</th>
-            <th>月</th>
-            <th>火</th>
-            <th>水</th>
-            <th>木</th>
-            <th>金</th>
-            <th>土</th>
-          </tr>
-        </thead>
-        <tbody>
-          {/* カレンダーの中身（一部） */}
-          <tr>
-            <td>12</td>
-            <td>
-              {/* 13日をクリックすると時間選択へ */}
-              <Link href="/protected/reservations/time">
-                <button type="button" style={{ color: "red" }}>
-                  13 (予約する)
-                </button>
-              </Link>
-            </td>
-            <td>14</td>
-            <td>15</td>
-            <td>16</td>
-            <td>17</td>
-            <td>18</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <div>
-        <p>凡例：🔴治療 🔵健診</p>
-      </div>
-      <BottomNav />
-      <hr />
-      <nav>
+    <div>
+      <BigCalendar
+        events={mockEvents}
+        onSelectDate={handleSelectDate}
+      />
+    </div>
+    <nav className="premium-cta">
         <p>※プレミアム会員限定機能</p>
         <CommonButton
           label="家族のアカウントを追加"
           href="/protected/premium"
         />
-      </nav>
+       </nav>
+    <BottomNav />
     </main>
+
+
   );
 }
