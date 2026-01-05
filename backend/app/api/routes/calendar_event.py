@@ -65,7 +65,8 @@ async def create_event(
         user_id=current_user.id,
         event_date=datetime.fromisoformat(payload.date),
         type=payload.type,
-        title=payload.memo,  # DBにmemoがない場合は title に入れている
+        # title=payload.memo,  # FIXME DBにmemoがない場合は title に入れている
+        title=payload.type, # titleをnullにしないため
     )
 
     db.add(new_event)
