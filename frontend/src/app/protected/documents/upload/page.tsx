@@ -6,6 +6,18 @@ import CommonButton from "@/components/ui/CommonButton";
 export default function DocumentUploadPage() {
   const [file, setFile] = useState<File | null>(null);
 
+  const handleConfirmUpload = () => {
+    if (!file) {
+      alert("画像を選択してください");
+      return;
+    }
+
+    // 今はまだアップロードしない
+    console.log("選択されたファイル:", file);
+
+    // 次のステップでここに Firebase upload が入る
+  };
+
   return (
     <main style={{ textAlign: "center" }}>
       <h1>Frame 4: 画像選択</h1>
@@ -19,7 +31,6 @@ export default function DocumentUploadPage() {
         onChange={(e) => {
           if (e.target.files && e.target.files[0]) {
             setFile(e.target.files[0]);
-            console.log(e.target.files[0]); // ← 動作確認用
           }
         }}
       />
@@ -40,11 +51,14 @@ export default function DocumentUploadPage() {
         📸 ここをクリック
       </label>
 
-      <p>{file ? file.name : "ファイル未選択"}</p>
+      {file && <p>{file.name}</p>}
 
-      <CommonButton label="アップロードを確定" href="/protected/documents" />
+      {/* ここが onClick 化されたボタン */}
+      <CommonButton label="アップロードを確定" onClick={handleConfirmUpload} />
+
       <br />
       <br />
+
       <CommonButton label="戻る" href="/protected/documents" />
     </main>
   );
