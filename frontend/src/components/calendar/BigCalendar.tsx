@@ -27,7 +27,7 @@ const eventStyleGetter: EventPropGetter<any> = (event) => {
 
   let backgroundColor = "#ccc";
   if (isTreatment) backgroundColor = "#ff6b6b"; // 赤
-  if (isCheckup) backgroundColor = "#4dabf7";   // 青
+  if (isCheckup) backgroundColor = "#4dabf7"; // 青
 
   return {
     style: {
@@ -43,10 +43,15 @@ const eventStyleGetter: EventPropGetter<any> = (event) => {
 };
 
 export default function BigCalendar({ events, onSelectDate }: Props) {
+  const toLocalDate = (iso: string) => {
+    const date = new Date(iso);
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  };
+
   const rbcEvents = events.map((e) => ({
     title: e.type,
-    start: new Date(e.event_date),
-    end: new Date(e.event_date),
+    start: toLocalDate(e.event_date),
+    end: toLocalDate(e.event_date),
     resource: e,
   }));
 
@@ -58,7 +63,11 @@ export default function BigCalendar({ events, onSelectDate }: Props) {
       endAccessor="end"
       views={["month"]}
       selectable
-      onSelectSlot={(slot) => onSelectDate(slot.start)}
+      onSelectSlot={(slot) => {
+        const date = slot.start; // ← RBC が返すのは UTC
+        const jstDate = new Date(date.getTime() + 9 * 60 * 60 * 1000); // ← JST に補正
+        onSelectDate(jstDate); // ← CalendarPage に渡す
+      }}
       eventPropGetter={eventStyleGetter}
       style={{ height: "80vh" }}
     />
