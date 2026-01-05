@@ -1,21 +1,43 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import CommonButton from "@/components/ui/CommonButton";
+import { ref, uploadBytes } from "firebase/storage";
+import { storage } from "@/lib/infra/firebase";
+import { getAuth } from "firebase/auth";
 
 export default function DocumentUploadPage() {
   const [file, setFile] = useState<File | null>(null);
+  const router = useRouter();
 
-  const handleConfirmUpload = () => {
+  const handleConfirmUpload = async () => {
     if (!file) {
       alert("画像を選択してください");
       return;
     }
 
-    // 今はまだアップロードしない
-    console.log("選択されたファイル:", file);
+    const auth = getAuth();
+    const user = auth.currentUser;
 
-    // 次のステップでここに Firebase upload が入る
+    if (!user) {
+      alert("ログイン情報が取得できません");
+      return;
+    }
+
+    try {
+      const storageRef = ref(
+        storage,
+        `documents/${user.uid}/${Date.now()}_${file.name}`
+      );
+
+      await uploadBytes(storageRef, file);
+      alert("アップロード完了！");
+      router.push("/protected/documents");
+    } catch (error) {
+      console.error(error);
+      alert("アップロードに失敗しました");
+    }
   };
 
   return (
@@ -53,7 +75,6 @@ export default function DocumentUploadPage() {
 
       {file && <p>{file.name}</p>}
 
-      {/* ここが onClick 化されたボタン */}
       <CommonButton label="アップロードを確定" onClick={handleConfirmUpload} />
 
       <br />
