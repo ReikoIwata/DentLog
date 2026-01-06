@@ -46,8 +46,9 @@ async def get_events(
         EventResponse(
             id=e.id,
             user_id=str(e.user_id),
-            date=e.event_date.isoformat(),
+            event_date=e.event_date.isoformat(),
             type=e.type,
+            title=e.title,
             memo=getattr(e, "memo", None)  # OptionalなのでDBになくてもOK
         )
         for e in events
@@ -75,9 +76,10 @@ async def create_event(
     return EventResponse(
         id=new_event.id,
         user_id=str(new_event.user_id),
-        date=new_event.event_date.isoformat(),
+        event_date=new_event.event_date.isoformat(),
         type=new_event.type,
-        memo=getattr(new_event, "title", None)  # titleをmemoにマッピング
+        title=new_event.title, 
+        memo=new_event.title # ← memoとしても返す（仕様上そうしたいなら）
     )
 
 # ---------- PUT: イベント更新 ----------
@@ -110,8 +112,9 @@ async def update_event(
     return EventResponse(
         id=event.id,
         user_id=str(event.user_id),
-        date=event.event_date.isoformat(),
+        event_date=event.event_date.isoformat(),
         type=event.type,
+        title=event.title,
         memo=getattr(event, "title", None)
     )
 
