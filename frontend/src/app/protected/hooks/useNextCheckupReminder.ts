@@ -11,7 +11,7 @@ type ReminderState = {
 export function useNextCheckupReminder(events: CalendarEvent[]) {
 const [state, setState] = useState<ReminderState>({
     mode: "normal",
-    message: "次回の健診予定はまだありません",
+    message: "次回の予定はまだありません",
     isLoading: true,
   });
 
@@ -19,19 +19,28 @@ const [state, setState] = useState<ReminderState>({
     const today = new Date();
     const result = getNextCheckupReminder(events, today);
 
-  const messageMap: Record<ReminderMode, string> = {
-      normal: result.dateText
-      ? `次の健診日は${result.dateText}です`
-      : "次回の健診予定はまだありません",
-    before7: "健診は1週間後だよ！忘れないでね🦷",
-    
-    before1: "明日は健診日！！診察券を忘れずに💳",
-    today: "今日は健診日、気をつけて行ってらっしゃい✋",
-  };
+  const messageMap: Record<
+  ReminderMode,
+  (type: CalendarEvent["type"] | null, dateText?: string | null) => string
+> = {
+  normal: (type, dateText) =>
+    dateText
+      ? `次の${type ?? "予定"}は${dateText}です`
+      : "次回の予定はまだありません",
+
+  before7: (type) =>
+    `${type}は1週間後だよ！忘れないでね🦷`,
+
+  before1: (type) =>
+    `明日は${type}の日！！診察券を忘れずに💳`,
+
+  today: (type) =>
+    `今日は${type}の日、気をつけて行ってらっしゃい✋`,
+};
 
    setState({
       mode: result.mode,
-      message: messageMap[result.mode],
+      message: messageMap[result.mode](result.type, result.dateText),
       isLoading: false,
     });
   }, [events]);
