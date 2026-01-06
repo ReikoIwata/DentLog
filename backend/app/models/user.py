@@ -1,6 +1,7 @@
 # app/models/user.py
 
 from sqlalchemy import Column, Integer, String, DateTime, func
+from sqlalchemy.orm import relationship
 from app.db.base import Base
 
 class User(Base):
@@ -21,3 +22,4 @@ class User(Base):
     # リレーションシップ
     subscriptions = relationship("Subscription", back_populates="user")
     family_members = relationship("FamilyMember", back_populates="owner")
+    examinations = relationship("Examination", back_populates="user")
