@@ -34,56 +34,78 @@ docker compose exec api pytest
 
 ---
 
-### 🚨 重要（チーム開発ルール）
+### 🚨 重要（Alembic / DB マイグレーション運用ルール）
 
-- `alembic revision --autogenerate` を実行するのは **1 人のみ**
-- 生成された `alembic/versions/*.py` は **Git 管理対象**
-- 他のメンバーは **新規作成を行わず、upgrade のみ実行**してください
+このプロジェクトでは、**Alembic の autogenerate は原則 1 人のみが実行**します。
+
+#### 基本ルール
+
+- `alembic revision --autogenerate` を実行するのは **作業担当者 1 名のみ**
+- 生成された `alembic/versions/*.py` は **必ず Git 管理対象**
+- **他のメンバーは autogenerate を実行しない**
+- 他のメンバーは **`alembic upgrade head` のみ実行**してください
 
 ---
 
-### 初回（マイグレーション作成者のみ）
+### 🧑‍💻 マイグレーション作成者（担当者のみ）
 
 ```bash
 docker compose exec api bash
-alembic revision --autogenerate -m "create users table"
+alembic revision --autogenerate -m "update models"
 
-チームメンバー（全員共通）
+- 生成された migration ファイルの内容を確認し、
+- 意図しない差分（既存テーブルの変更など）が含まれていないか
+- 不要な変更があれば 手動で修正
+- 修正後、migration ファイルを Git にコミットしてください
+
+⸻
+
+👥 チームメンバー（全員共通）
 docker compose up -d
+docker compose exec api alembic upgrade head
 
-docker compose exec api alembic upgrade head (bashを使っている方)
-docker compose exec api bash alembic upgrade head (bash以外を使っている方)
+※ alembic revision --autogenerate は実行しないでください
 
+⸻
 
-DB 状態の確認
+🔍 DB 状態の確認（任意）
 docker compose exec db psql -U postgres -d app_db
 \dt
 
 例：
 public | alembic_version | table
 public | users           | table
+public | examinations    | table
+public | family_members  | table
+public | subscriptions   | table
 
+📌 補足
+- 現在の最新 migration は
+alembic/versions/639c9f784a19_update_models.py です
+- 本ファイルは develop 環境で alembic upgrade head 実行済み です
+- 各自のローカル DB では、upgrade を実行することで同じ状態になります
 
-> 今回の users テーブルのマイグレーションは
-> すでに `alembic/versions/5d3dea64cce6_create_users_table.py` を
-> Git に入れてあります。
->
-> **各自で autogenerate は実行せず、**
-> `alembic upgrade head` のみ実行してください 🙏
+🙏 不明点や差分が出た場合は、勝手に autogenerate せず相談してください
+
 ```
-## LLM (AIアドバイス機能)
+
+## LLM (AI アドバイス機能)
 
 本プロジェクトでは OpenAI API を利用し、キャラクター（歯ちゃん）による口腔ケアのアドバイスを生成します。
 
 ### 必要な設定 (.env)
-AI機能を利用するには、以下の環境変数の設定が必要です。
-- `OPENAI_API_KEY`: Notion共有のキーを設定してください。
 
-### APIのテスト方法 (Swagger UI)
+AI 機能を利用するには、以下の環境変数の設定が必要です。
+
+- `OPENAI_API_KEY`: Notion 共有のキーを設定してください。
+
+### API のテスト方法 (Swagger UI)
+
 認証が必要なエンドポイント（`/advice/ai` など）をテストする手順です。
+
 1. **トークンの取得**: フロントエンドのコンソール等から `accessToken` をコピーします。
-2. **Swaggerでの認証**: `http://localhost:8000/docs` 右上の **[Authorize]** ボタンをクリックし、コピーしたトークンを貼り付けます。
-3. **実行**: 鍵マークが閉まった状態になれば、各APIの `Execute` が可能になります。
+2. **Swagger での認証**: `http://localhost:8000/docs` 右上の **[Authorize]** ボタンをクリックし、コピーしたトークンを貼り付けます。
+3. **実行**: 鍵マークが閉まった状態になれば、各 API の `Execute` が可能になります。
 
 ---
 
@@ -94,3 +116,4 @@ AI機能を利用するには、以下の環境変数の設定が必要です。
 ```bash
 # バックエンドのログをリアルタイムで表示
 docker compose logs -f api
+```
