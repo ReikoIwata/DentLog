@@ -1,11 +1,12 @@
 //Frame7:カレンダーへの予定登録
 "use client";
-import { useState } from "react";
-import CommonButton from "@/components/ui/CommonButton";
-import { useSearchParams, useRouter } from "next/navigation";
-import BottomNav from "@/components/ui/BottomNav";
-import "react-big-calendar/lib/css/react-big-calendar.css";
 import { createCalendarEvent } from "@/lib/api/calendar";
+import { useState } from "react";
+import { useSearchParams} from "next/navigation";
+import CommonButton from "@/components/ui/CommonButton";
+import BottomNav from "@/components/ui/BottomNav";
+import CommonInput from "@/components/ui/CommonInput";
+import "react-big-calendar/lib/css/react-big-calendar.css";
 
 type EventType = "治療" | "定期健診" | null;
 
@@ -24,6 +25,7 @@ export default function ReservationTimePage() {
   }
 
   // ===== state =====
+  const [title, setTitle] = useState("");
   const [eventType, setEventType] = useState<EventType>(null);
   const [hour, setHour] = useState(10);
   const [minute, setMinute] = useState(0);
@@ -38,6 +40,11 @@ export default function ReservationTimePage() {
       setErrorMessage("治療か健診を選択してください");
       return;
     }
+    if (!title.trim()) {
+  setErrorMessage("病院名を入力してください");
+  return;
+}
+
 
     setIsSubmitting(true);
     setErrorMessage(null);
@@ -49,16 +56,16 @@ export default function ReservationTimePage() {
       try {
       await createCalendarEvent({
         type: eventType,
-        title: eventType, //DBと型を合わせる
+        title, //DBと型を合わせる
         date: eventDateTime,
         memo: null,
       });
 
        setIsSuccess(true);
     } catch (e: any) {
-      if (e?.status === 401) {
+      if (e?.message === "unauthorized") {
         setErrorMessage("ログインが必要です");
-      } else if (e?.status === 422) {
+      } else if (e?.message === "validation") {
         setErrorMessage("入力内容に誤りがあります");
       } else {
         setErrorMessage("登録に失敗しました。もう一度お試しください");
@@ -111,7 +118,7 @@ export default function ReservationTimePage() {
       ) : (
 
       <h1 style={{ textAlign: "center", color: "#2f9e44" }}>
-          {Number(month)}月{Number(day)}日 {hour}時{minute}分から
+          {Number(month)}月{Number(day)}日 {hour}時{minute}分から「{title}」での
           {eventType}の予定を登録しました🦷
         </h1>
       )}
@@ -158,6 +165,31 @@ export default function ReservationTimePage() {
         </section>
       )}
       
+      {/* ===== 歯科医院名入力 ===== */}
+      {!isSuccess && (
+        <section style={{ marginTop: 24 }}>
+           <p style={{ textAlign: "center", marginBottom: 8 }}>
+           🦷予約している歯科医院名を入力してね🦷✨
+           </p>
+           <div
+           style={{
+            display: "flex",
+            justifyContent: "center", // ← 横中央
+            }}
+          >
+       <div style={{ width: "100%", maxWidth: 320 }}>
+       <CommonInput
+         type="text"
+         value={title}
+         placeholder="〇〇歯科クリニック"
+         onChange={(e) => setTitle(e.target.value)}
+        />
+        </div>
+        </div>
+        </section>
+      )}
+
+
       {/* === エラー === */}
      {errorMessage && (
         <p style={{ color: "#e03131", textAlign: "center", marginTop: 16 }}>

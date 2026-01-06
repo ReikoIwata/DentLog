@@ -5,7 +5,7 @@ interface ButtonProps {
   onClick?: () => void;
   type?: "button" | "submit";
   className?: string;
-  disabled?: boolean; 
+  disabled?: boolean;
 }
 
 export default function CommonButton({
