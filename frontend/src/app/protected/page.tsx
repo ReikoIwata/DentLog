@@ -7,6 +7,7 @@ import ReminderCard from "@/components/ui/ReminderCard";
 import { getAiAdvice } from "@/lib/api/llm";
 import { useNextCheckupReminder } from "./hooks/useNextCheckupReminder";
 import { useCalendarEvents } from "./hooks/useCalendarEvents";
+import CharacterBubble from "@/components/ui/CharacterBubble";
 
 export default function HomePage() {
   // リマインド
@@ -51,7 +52,7 @@ export default function HomePage() {
         <div className="w-full max-w-md px-6">
           <ReminderCard
             iconPath="/information_icon.png"
-            title="Next Chk-up"
+            title="Next Check-up"
             description={isLoading ? "読み込み中..." : reminderMessage}
           />
         </div>
@@ -79,14 +80,14 @@ export default function HomePage() {
           />
         </div>
 
-        {/* セリフ・リマインドカード*/}
+        {/* 歯ちゃんセリフセクション*/}
 
         {showMessage && (
           <div className="w-full flex justify-center animate-in fade-in slide-in-from-top-4 duration-300">
             <div className="w-full max-w-md px-6">
-              <ReminderCard
+              <CharacterBubble
                 title="歯ちゃんからのメッセージ"
-                description={message}
+                message={message}
               />
             </div>
           </div>
