@@ -11,7 +11,7 @@ type EventType = "治療" | "定期健診" | null;
 
 const CHARACTER_NORMAL = "/tooth_whichi.png";
 const CHARACTER_SUCCESS = "/tooth_success.png";
-const LIGHT_GREEN = "#e8f5e9";
+const LIGHT_GREEN = "#7DD3C0";
 
 export default function ReservationTimePage() {
   const params = useSearchParams();
@@ -69,16 +69,27 @@ export default function ReservationTimePage() {
   };
 
 
-  // ===== 表示用 =====
+  // ===== 時刻表示用 =====
   const [year, month, day] = date.split("-");
+  const timeAdjustButtonStyle = {
+    backgroundColor: LIGHT_GREEN,
+    border: "none",
+    borderRadius: "8px",
+    padding: "12px 24px", // 字のまわりの薄緑の部分を増やす
+    margin: "4px",
+    fontSize: "1rem",
+    cursor: "pointer",
+    minWidth: "80px"      // ボタンのサイズを大きく
+  };
 
   return (
     <main className="reservation-time-page">
+
     {/* ===== デフォルト歯ちゃん ===== */}
     <div style={{ 
       display: "flex", 
       flexDirection: "column", 
-      alignItems: "center", // ① 中央配置
+      alignItems: "center", //  中央配置
       position: "relative",
       marginTop: "20px" }}>
         <img
@@ -87,8 +98,8 @@ export default function ReservationTimePage() {
           style={{ 
           width: 180, 
           position: "relative",
-          zIndex: 1,         // ② 背面に配置
-          marginBottom: "-30px" // ② 下20%（約36px）をテキストと重ねて隠す
+          zIndex: 1,         //  背面に配置
+          marginBottom: "-30px" //  下20%（約36px）をテキストと重ねて隠す
              }}
         />
       </div>
@@ -137,14 +148,12 @@ export default function ReservationTimePage() {
           </div>
 
           <div>
-            <button onClick={() => setHour((h) => (h + 1) % 24)}>▲ 時</button>
-            <button onClick={() => setMinute((m) => (m + 5) % 60)}>▲ 分</button>
+            <button style={timeAdjustButtonStyle} onClick={() => setHour((h) => (h + 1) % 24)}>▲ 時</button>
+            <button style={timeAdjustButtonStyle} onClick={() => setMinute((m) => (m + 5) % 60)}>▲ 分</button>
           </div>
           <div>
-            <button onClick={() => setHour((h) => (h + 23) % 24)}>▼ 時</button>
-            <button onClick={() => setMinute((m) => (m + 55) % 60)}>
-              ▼ 分
-            </button>
+            <button style={timeAdjustButtonStyle} onClick={() => setHour((h) => (h + 23) % 24)}>▼ 時</button>
+            <button style={timeAdjustButtonStyle} onClick={() => setMinute((m) => (m + 55) % 60)}>▼ 分</button>
           </div>
         </section>
       )}
