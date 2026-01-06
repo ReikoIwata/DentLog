@@ -26,12 +26,22 @@ export default function DocumentUploadPage() {
     }
 
     try {
-      const storageRef = ref(
-        storage,
-        `documents/${user.uid}/${Date.now()}_${file.name}`
-      );
-
+      // ① Firebase Storage に upload
+      const filePath = `documents/${user.uid}/${Date.now()}_${file.name}`;
+      const storageRef = ref(storage, filePath);
       await uploadBytes(storageRef, file);
+
+      // ② storage_path を API に送る
+      await fetch("/api/examinations", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          storage_path: filePath,
+        }),
+      });
+
       alert("アップロード完了！");
       router.push("/protected/documents");
     } catch (error) {
