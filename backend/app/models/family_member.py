@@ -8,7 +8,7 @@ class FamilyMember(Base):
     id = Column(BigInteger, primary_key=True, index=True)
     owner_user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     name = Column(String, nullable=False)
-    relationship = Column(String, nullable=False) # 続柄カラム
+    relation_type = Column(String, nullable=False) # 続柄カラム
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
