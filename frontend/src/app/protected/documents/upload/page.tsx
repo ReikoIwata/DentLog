@@ -7,6 +7,8 @@ import { ref, uploadBytes } from "firebase/storage";
 import { storage } from "@/lib/infra/firebase";
 import { getAuth } from "firebase/auth";
 
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+
 export default function DocumentUploadPage() {
   const [file, setFile] = useState<File | null>(null);
   const router = useRouter();
@@ -25,6 +27,12 @@ export default function DocumentUploadPage() {
       return;
     }
 
+    if (!API_BASE_URL) {
+      console.error("NEXT_PUBLIC_API_BASE_URL is not defined");
+      alert("API設定エラー");
+      return;
+    }
+
     try {
       // ① Firebase Storage に upload
       const filePath = `documents/${user.uid}/${Date.now()}_${file.name}`;
@@ -32,15 +40,23 @@ export default function DocumentUploadPage() {
       await uploadBytes(storageRef, file);
 
       // ② storage_path を API に送る
-      await fetch("/api/examinations", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          storage_path: filePath,
-        }),
-      });
+      const token = await user.getIdToken();
+
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_BASE_URL}/examinations`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ storage_path: filePath }),
+        }
+      );
+
+      if (!res.ok) {
+        throw new Error(`API error: ${res.status}`);
+      }
 
       alert("アップロード完了！");
       router.push("/protected/documents");
