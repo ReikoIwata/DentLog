@@ -4,27 +4,27 @@ from typing import Optional
 
 
 class EventBase(BaseModel):
-    date: str # TOME:追加
+    date: str
     type: Optional[str] = None
-    # memo: Optional[str] = None
     title: Optional[str] = None
 
 
-class EventCreate(EventBase):
-    event_date: str
+class EventCreate(BaseModel):
+    date: str #dateに統一
     type: str  # "checkup" or "treatment"
     title: str
 
 class EventUpdate(EventBase):
-    pass
+    type: str | None = None #追加
+    title: str | None = None #追加
 
 
 class EventResponse(BaseModel): #元はEventbase
     id: int
     user_id: str
-    event_date: str
+    date: str # dateに統一
     type: str
-    title: str # TOME:追加
+    title: str 
 
     class Config:
         orm_mode = True

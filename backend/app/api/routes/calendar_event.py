@@ -46,7 +46,7 @@ async def get_events(
         EventResponse(
             id=e.id,
             user_id=str(e.user_id),
-            event_date=e.event_date.isoformat(),
+            date=e.event_date.isoformat(), #dateに統一
             type=e.type,
             title=e.title,
         )
@@ -75,7 +75,7 @@ async def create_event(
     return EventResponse(
         id=new_event.id,
         user_id=str(new_event.user_id),
-        event_date=new_event.event_date.isoformat(),
+        date=new_event.event_date.isoformat(), #dateに統一
         type=new_event.type,
         title=new_event.title,
     )

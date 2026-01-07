@@ -60,7 +60,7 @@ export default function ReservationTimePage() {
         type: eventType,
         title, //DBと型を合わせる
         date: eventDateTime,
-        memo: null,
+        // memo: null, FIXME: memo削除
       });
 
        setIsSuccess(true);
