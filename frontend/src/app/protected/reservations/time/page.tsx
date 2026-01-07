@@ -124,6 +124,29 @@ export default function ReservationTimePage() {
     fetchEvent();
   }, [date]);
 
+  useEffect(() => {
+    if (!date) return;
+
+    const fetchEvent = async () => {
+      const token = await auth.currentUser?.getIdToken();
+
+      const res = await fetch(`http://localhost:8000/calendar/events/${date}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (!res.ok) {
+        console.error("API error:", res.status);
+        return;
+      }
+
+      const data = await res.json();
+      console.log("event data:", data);
+      setEvents(data);
+    };
+
+    fetchEvent();
+  }, [date]);
+
   return (
     <main className="reservation-time-page">
 

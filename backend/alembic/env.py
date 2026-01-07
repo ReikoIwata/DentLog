@@ -11,8 +11,8 @@ from alembic import context
 # ★ 追加①：Base を import
 from app.db.base import Base
 
-# ★ 追加②：モデルを import（超重要）
-from app.models import user  # users テーブルを認識させるため
+# ★ すべてのモデルを Alembic に認識させる
+from app.models import *
 
 
 config = context.config

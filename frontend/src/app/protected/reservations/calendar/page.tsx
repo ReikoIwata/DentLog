@@ -1,6 +1,5 @@
 //Frame5:カレンダー機能
 "use client";
-
 import { auth } from "@/lib/infra/firebase";
 import { useState, useEffect } from "react";
 import CommonButton from "@/components/ui/CommonButton";
@@ -9,7 +8,6 @@ import { useRouter } from "next/navigation";
 import BigCalendar from "@/components/calendar/BigCalendar";
 import { CalendarEvent } from "@/lib/calendar/types";
 import { RbcEvent } from "@/lib/calendar/types";
-
 
 export default function ReservationCalendarPage() {
   const router = useRouter();

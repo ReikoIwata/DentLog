@@ -33,3 +33,6 @@ firebase-admin==6.5.0
 
 # AI / LLM 
 openai==1.58.1
+
+# Payment
+stripe==7.9.0
