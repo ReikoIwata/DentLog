@@ -15,7 +15,7 @@ export default function PremiumLayout({
     >
       <header style={{ textAlign: "center", marginBottom: "20px" }}>
         <span
-          style={{ fontSize: "0.8rem", color: "#D4AF37", fontWeight: "bold" }}
+          style={{ fontSize: "1.1rem", color: "#D4AF37", fontWeight: "bold" }}
         >
           ★ PREMIUM MEMBER SERVICE ★
         </span>
