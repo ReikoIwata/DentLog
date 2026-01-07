@@ -5,7 +5,7 @@ import { format, parse, startOfWeek, getDay } from "date-fns";
 import { ja } from "date-fns/locale";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 import "@/styles/big-calendar.css";
-import { CalendarEvent } from "@/lib/calendar/types";
+import { RbcEvent } from "@/lib/calendar/types";
 import type { EventPropGetter } from "react-big-calendar";
 
 const localizer = dateFnsLocalizer({
@@ -17,21 +17,17 @@ const localizer = dateFnsLocalizer({
 });
 
 type Props = {
-  events: CalendarEvent[];
+  events: RbcEvent[];
   onSelectDate: (date: Date) => void;
 };
 
-const eventStyleGetter: EventPropGetter<any> = (event) => {
-  const isTreatment = event.resource?.type === "治療";
-  const isCheckup = event.resource?.type === "定期健診";
-
-  let backgroundColor = "#ccc";
-  if (isTreatment) backgroundColor = "#ff6b6b"; // 赤
-  if (isCheckup) backgroundColor = "#4dabf7"; // 青
+  const eventStyleGetter: EventPropGetter<RbcEvent> = (event) => {
+  const isTreatment = event.resource.type === "治療";
+  const isCheckup = event.resource.type === "健診";
 
   return {
     style: {
-      backgroundColor,
+      backgroundColor: isTreatment ? "#ff6b6b" : "#4dabf7",
       borderRadius: "999px",
       color: "#fff",
       border: "none",
@@ -43,31 +39,21 @@ const eventStyleGetter: EventPropGetter<any> = (event) => {
 };
 
 export default function BigCalendar({ events, onSelectDate }: Props) {
-  const toLocalDate = (iso: string) => {
-    const date = new Date(iso);
-    return new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  };
-
-  const rbcEvents = events.map((e) => ({
-    title: e.type,
-    start: toLocalDate(e.event_date),
-    end: toLocalDate(e.event_date),
-    resource: e,
-  }));
+  console.log("BigCalendar props events:", events);
 
   return (
     <Calendar
       localizer={localizer}
-      events={rbcEvents}
+      events={events}
       startAccessor="start"
       endAccessor="end"
+      titleAccessor="title"
       views={["month"]}
       selectable
       onSelectSlot={(slot) => {
-        const date = slot.start; // ← RBC が返すのは UTC
-        const jstDate = new Date(date.getTime() + 9 * 60 * 60 * 1000); // ← JST に補正
-        onSelectDate(jstDate); // ← CalendarPage に渡す
-      }}
+      console.log("selected:", slot.start);
+              
+        onSelectDate(slot.start)}}
       eventPropGetter={eventStyleGetter}
       style={{ height: "80vh" }}
     />
