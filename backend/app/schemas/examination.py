@@ -5,8 +5,8 @@ from typing import Optional
 # POST 用（作成時）
 class ExaminationCreate(BaseModel):
     storage_path: str
+    check_date: date
     memo: Optional[str] = None
-    check_date: Optional[date] = None
 
 
 # レスポンス用
@@ -15,7 +15,7 @@ class ExaminationResponse(BaseModel):
     user_id: int
     storage_path: str
     memo: Optional[str]
-    check_date: Optional[date]
+    check_date: date
     created_at: datetime
     updated_at: Optional[datetime]
 

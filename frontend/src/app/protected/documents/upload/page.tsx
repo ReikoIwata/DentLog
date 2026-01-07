@@ -12,10 +12,16 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 export default function DocumentUploadPage() {
   const [file, setFile] = useState<File | null>(null);
   const router = useRouter();
+  const [checkDate, setCheckDate] = useState<string>("");
 
   const handleConfirmUpload = async () => {
     if (!file) {
       alert("画像を選択してください");
+      return;
+    }
+
+    if (!checkDate) {
+      alert("健診日を選択してください");
       return;
     }
 
@@ -50,7 +56,10 @@ export default function DocumentUploadPage() {
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
           },
-          body: JSON.stringify({ storage_path: filePath }),
+          body: JSON.stringify({
+            storage_path: filePath,
+            check_date: checkDate,
+          }),
         }
       );
 
@@ -100,6 +109,20 @@ export default function DocumentUploadPage() {
       </label>
 
       {file && <p>{file.name}</p>}
+
+      {/* 👇 ここに追加 */}
+      <div style={{ margin: "16px 0" }}>
+        <label>
+          この画像の健診日：
+          <br />
+          <input
+            type="date"
+            value={checkDate}
+            onChange={(e) => setCheckDate(e.target.value)}
+            style={{ marginTop: "8px" }}
+          />
+        </label>
+      </div>
 
       <CommonButton label="アップロードを確定" onClick={handleConfirmUpload} />
 
