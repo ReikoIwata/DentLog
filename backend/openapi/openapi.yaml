@@ -299,67 +299,80 @@ paths:
                           type: string
 
   ####################################
-  # 家族招待（MVP外：Phase2以降想定）
+  # 家族メンバー管理
   ####################################
-  # /family/invite:
-  #   post:
-  #     summary: 家族を招待し共有リンクを送信
-  #     requestBody:
-  #       required: true
-  #       content:
-  #         application/json:
-  #           schema:
-  #             type: object
-  #             properties:
-  #               email:
-  #                 type: string
-  #     responses:
-  #       "200":
-  #         description: 招待成功
-  #         content:
-  #           application/json:
-  #             schema:
-  #               type: object
-  #               properties:
-  #                 status:
-  #                   type: string
-  #                   example: ok
-  #       "401":
-  #         description: 認証エラー
+  /family/members: 
+    post:
+      summary: 家族メンバーを新規登録
+      description: |
+        ログイン中のユーザーが管理する家族メンバー（子供、祖父母など）を登録します。
+        プレミアムプラン（status: active）の場合のみ実行可能です。
+      security:
+        - FirebaseAuth: [] # 他のパスと名称を合わせる (FirebaseAuth)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - relationship
+              properties:
+                name:
+                  type: string
+                  example: "たろう"
+                relationship:
+                  type: string
+                  example: "長男"
+      responses:
+        "200":
+          description: 登録成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  name:
+                    type: string
+                  relationship:
+                    type: string
+        "401":
+          description: 認証エラー
+        "403":
+          description: 権限エラー
 
   # ####################################
-  # # Stripe（MVP外：Phase2以降想定）
+  # # Stripe（決済・サブスクリプション管理）
   # ####################################
-  # /payment/create-session:
-  #   post:
-  #     summary: Stripe Checkout セッション作成
-  #     responses:
-  #       "200":
-  #         description: セッション作成成功
-  #         content:
-  #           application/json:
-  #             schema:
-  #               type: object
-  #               properties:
-  #                 status:
-  #                   type: string
-  #                   example: ok
-  #                 data:
-  #                   type: object
-  #                   properties:
-  #                     checkout_url:
-  #                       type: string
-  #       "401":
-  #         description: 認証エラー
-  #         content:
-  #           application/json:
-  #             schema:
-  #               $ref: "#/components/schemas/ErrorResponse"
+  /payment/create-session:
+    post:
+      summary: Stripe Checkout セッション作成
+      description: プレミアムプラン申し込み用のURLを生成します。
+      security:
+        - FirebaseAuth:   
+      responses:
+        "200":
+          description: セッション作成成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  checkout_url:
+                    type: string
+                    description: "Stripe決済ページへのURL"
 
-  # /payment/webhook:
-  #   post:
-  #     summary: Stripe Webhook（決済通知）
-  #     security: []
-  #     responses:
-  #       "200":
-  #         description: Webhook 受信成功
+  /payment/webhook:
+    post:
+      summary: Stripe Webhook（決済通知）
+      description: Stripeからの決済完了通知を受け取り、subscriptionsテーブルを更新します。
+      security: [] # Webhookは認証不要
+      responses:
+        "200":
+          description: Webhook 受信成功
