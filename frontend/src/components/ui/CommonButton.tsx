@@ -18,6 +18,7 @@ export default function CommonButton({
     <button
       type={type}
       onClick={onClick}
+      className={className}
       style={{
         padding: "15px 20px",
         cursor: "pointer",
@@ -29,7 +30,6 @@ export default function CommonButton({
         fontSize: "16px",
         width: "100%",
       }}
-      className={className} // 外からの指定を反映
     >
       {label}
     </button>
@@ -38,7 +38,7 @@ export default function CommonButton({
   if (href) {
     // Link自体に幅を持たせる w-full などの指定
     return (
-      <Link href={href} className={`block w-full ${className}`}>
+      <Link href={href} className="block w-full">
         {ButtonElement}
       </Link>
     );

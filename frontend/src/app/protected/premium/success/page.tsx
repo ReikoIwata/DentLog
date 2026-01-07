@@ -1,17 +1,49 @@
-//Frame11:決済完了画面
+// Frame11:決済完了画面
+"use client";
 import CommonButton from "@/components/ui/CommonButton";
+import Image from "next/image";
 
 export default function PremiumSuccessPage() {
   return (
-    <main>
-      <h1>Frame 11: 決済が完了しました</h1>
-      <p>ご登録ありがとうございます✨</p>
-      <p>家族のアカウントを追加しましょう</p>
+    <main className="min-h-[80vh] flex flex-col items-center justify-center p-2 text-center">
+      <div className="mb-8">
+        <div className="text-6xl mb-4 animate-bounce flex justify-center">
+          <Image
+            src="/image/star.png"
+            alt="決済完了"
+            width={150}
+            height={100}
+            priority
+          />
+        </div>
 
-      <CommonButton
-        label="ユーザーの追加"
-        href="/protected/premium/add-family"
-      />
+        <h1 className="text-xl font-black text-gray-700 mb-2">
+          決済が完了しました
+        </h1>
+
+        <section className="w-full max-w-sm bg-white border border-gray-100 p-10 mb-4 rounded-xl shadow-sm">
+          <div className="text-gray-600 leading-relaxed">
+            <p className="mb-6 text-">ご登録ありがとうございます!</p>
+            <p className="text-sm">
+              家族のアカウントを追加して <br />
+              予定を管理しましょう
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <div className="w-full max-w-[240px] mx-auto flex flex-col gap-4">
+        <CommonButton
+          label="家族ユーザーを追加する"
+          href="/protected/premium/add-family"
+          className="!bg-amber-500 hover:!bg-amber-600 !text-sm !py-3 shadow-lg !rounded-[30px]"
+        />
+        <CommonButton
+          label="ホームに戻る"
+          href="/protected/reservations/calendar"
+          className="!bg-transparent !text-gray-600 !text-base"
+        />
+      </div>
     </main>
   );
 }
