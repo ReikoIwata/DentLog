@@ -8,6 +8,7 @@ type CreateCalendarEventInput = {
   memo: string | null;
 };
 
+
 /**
  * カレンダーイベント新規作成
  */
@@ -51,31 +52,47 @@ export async function createCalendarEvent(
 /**
  * カレンダーイベント一覧取得
  */
-export async function fetchCalendarEvents(): Promise<CalendarEvent[]> {
+export async function fetchCalendarEventsByDate(
+  date: string
+): Promise<CalendarEvent[]> {
   const user = auth.currentUser;
-  if (!user) {
-    throw new Error("unauthorized");
-  }
+  if (!user) throw new Error("unauthorized");
 
   const token = await user.getIdToken();
 
   const res = await fetch(
-    `${process.env.NEXT_PUBLIC_API_BASE_URL}/calendar/events`,
+    `${process.env.NEXT_PUBLIC_API_BASE_URL}/calendar/events/${date}`,
     {
-      method: "GET",
       headers: {
         Authorization: `Bearer ${token}`,
       },
     }
   );
 
-  if (res.status === 401) {
-    throw new Error("unauthorized");
-  }
-
-  if (!res.ok) {
-    throw new Error("failed");
-  }
+  if (!res.ok) throw new Error("failed");
 
   return res.json();
+}
+
+
+/**
+ * カレンダーイベント削除
+ */
+export async function deleteCalendarEvent(id: number) {
+  const user = auth.currentUser;
+  if (!user) throw new Error("unauthorized");
+
+  const token = await user.getIdToken();
+
+  const res = await fetch(
+    `${process.env.NEXT_PUBLIC_API_BASE_URL}/calendar/events/${id}`,
+    {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  if (!res.ok) throw new Error("failed");
 }
