@@ -43,7 +43,7 @@ export default function PremiumGuidePage() {
         <p className="text-xl font-bold text-amber-600">月額：¥100</p>
       </section>
 
-      <div className="max-w-[240px] mx-auto flex flex-col gap-6 mt-8">
+      <div className="max-w-[240px] mx-auto flex flex-col gap-4 mt-8">
         <CommonButton
           label={loading ? "準備中..." : "プレミアムに申し込む"}
           onClick={handlePayment}
