@@ -14,7 +14,7 @@ from pydantic import BaseModel
 class ExaminationUpdate(BaseModel):
     memo: str
 
-router = APIRouter(prefix="/examinations", tags=["examinations"])
+router = APIRouter(tags=["examinations"])
 
 @router.post("", response_model=ExaminationResponse)
 async def create_examination(

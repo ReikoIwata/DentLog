@@ -28,9 +28,12 @@ app = FastAPI(title="Tooth AI API")
 # =========================
 @app.on_event("startup")
 def startup():
-    logger.info("Firebaseを初期化中...🔥")
-    initialize_firebase()
-    logger.info("アプリケーションが正常に起動しました✨")
+    try:
+        logger.info("Firebaseを初期化中...🔥")
+        initialize_firebase()
+        logger.info("Firebase 初期化完了✨")
+    except Exception as e:
+        logger.error("Firebase 初期化失敗", exc_info=e)
 
 # =========================
 # CORS
