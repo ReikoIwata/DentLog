@@ -40,20 +40,21 @@ export default function ReservationTimePage() {
     } finally { setIsSubmitting(false); }
   };
 
+  // 時刻▲▼ボタンのサイズ
   const timeAdjustButtonStyle = {
     backgroundColor: LIGHT_GREEN,
     border: "none",
     borderRadius: "8px",
-    padding: "8px 20px",
-    margin: "4px",
-    fontSize: "0.9rem",
+    padding: "4px 20px",
+    margin: "2px",
+    fontSize: "0.8rem",
     color: "white",
     cursor: "pointer",
-    minWidth: "75px"
+    minWidth: "60px"
   };
 
   return (
-    // iPhoneSE向けに高さを固定 (100dvh) し、中身を均等配置 (justify-between)
+    // iPhoneSE向けに高さを固定し、中身を均等配置 (justify-between)
     <main className="reservation-time-page" style={{ 
       display: "flex", 
       flexDirection: "column", 
@@ -63,14 +64,14 @@ export default function ReservationTimePage() {
     }}>
 
       {/* キャラクター: サイズを少し抑えてバランス調整 */}
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", pt: "10px" }}>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", paddingTop: "10px" }}>
         <img
           src={isSuccess ? CHARACTER_SUCCESS : CHARACTER_NORMAL}
           alt="歯のキャラクター"
           style={{ width: 130, marginBottom: "-10px" }}
         />
         {/* テキストサイズ*/}
-        <h1 style={{ textAlign: "center", fontSize: "0.8rem", margin: "10px 0" }}>
+        <h1 style={{ textAlign: "center", fontSize: "1rem", margin: "10px 0" }}>
           {!isSuccess ? "治療か健診を選んで時間を登録してね🦷" : "登録しました🦷"}
         </h1>
       </div>
@@ -78,12 +79,17 @@ export default function ReservationTimePage() {
       {/* 各セクションをflex-1で均等に配置することで、要素間の真ん中配置を実現 */}
       <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-around" }}>
         
-        {/* ② 日付ラベル (幅320px) */}
-        <SectionLabel>
+        {/* 日付ラベル*/}
+       <div style={{ 
+          textAlign: "center", 
+          fontSize: "1.2rem", // 1remから20%アップ
+          fontWeight: "bold",
+          color: "#333" 
+        }}>
           {Number(month)}月{Number(day)}日の予定
-        </SectionLabel>
+        </div>
 
-        {/* ⑤ 治療・健診ボタン (日付と時間の真ん中) */}
+        {/* 治療・健診ボタン*/}
         {!isSuccess && (
           <section style={{ display: "flex", justifyContent: "center", gap: 20 }}>
             <CircleButton label="治療" color="#ff6b6b" selected={eventType === "治療"} onClick={() => setEventType("治療")} />
@@ -94,7 +100,7 @@ export default function ReservationTimePage() {
         {/* 時刻表示 */}
         {!isSuccess && (
           <section style={{ textAlign: "center" }}>
-            <p style={{ fontSize: "0.75rem", color: "#666" }}>時間</p>
+            <p style={{ fontSize: "1rem", color: "#666" }}>時間</p>
             <div style={{ fontSize: "2.2rem", fontWeight: "bold" }}>
               {String(hour).padStart(2, "0")}:{String(minute).padStart(2, "0")}
             </div>
@@ -109,7 +115,7 @@ export default function ReservationTimePage() {
           </section>
         )}
 
-        {/* ③ 医院名ラベルと入力欄 (幅320pxに統一) */}
+        {/* 医院名ラベルと入力欄*/}
         {!isSuccess && (
           <section style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px" }}>
             <SectionLabel>
@@ -127,7 +133,7 @@ export default function ReservationTimePage() {
         )}
       </div>
 
-      {/* ④ 登録ボタン (幅320pxに統一) */}
+      {/* 登録ボタン */}
       {!isSuccess && (
         <section style={{ display: "flex", justifyContent: "center", padding: "10px 0" }}>
           <div style={{ width: "100%", maxWidth: 320 }}>
