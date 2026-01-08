@@ -1,12 +1,13 @@
-//Frame 12: アップロード済み画像//
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import CommonButton from "@/components/ui/CommonButton";
 import BottomNav from "@/components/ui/BottomNav";
 import { getAuth } from "firebase/auth";
 import { getDownloadURL, ref } from "firebase/storage";
 import { storage } from "@/lib/infra/firebase";
+import Image from "next/image";
 
 type Examination = {
   id: number;
@@ -68,57 +69,95 @@ export default function DocumentListPage() {
 
   return (
     <main>
-      <h1>Frame 12: 診断書類一覧</h1>
+      <h1 style={{ marginBottom: "16px" }}></h1>
 
-      <section>
+      {/* 歯ちゃん */}
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          marginBottom: "5px",
+          opacity: 0.9,
+        }}
+      >
+        <Image
+          src="/image/blush.png"
+          alt="歯ちゃん"
+          width={140}
+          height={140}
+          priority
+        />
+      </div>
+
+      {/* 一覧 */}
+      <section
+        style={{ display: "flex", flexDirection: "column", gap: "16px" }}
+      >
         {documents.length === 0 && <p>まだ画像がありません</p>}
 
         {documents.map((doc) => (
-          <div
+          <Link
             key={doc.id}
-            style={{
-              border: "1px solid #ccc",
-              padding: "12px",
-              marginBottom: "16px",
-              borderRadius: "8px",
-            }}
+            href={`/protected/documents/${doc.id}`}
+            style={{ textDecoration: "none", color: "inherit" }}
           >
-            {imageUrls[doc.id] && (
-              <img
-                src={imageUrls[doc.id]}
-                alt="健診画像"
+            <div
+              style={{
+                backgroundColor: "#ffffff", // ← サムネ背景を白に
+                borderRadius: "12px",
+                padding: "8px",
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                boxShadow: "0 2px 6px rgba(0,0,0,0.08)",
+                cursor: "pointer",
+                maxWidth: "300px",
+                margin: "0 auto",
+              }}
+            >
+              {/* 正方形サムネ */}
+              <div
                 style={{
-                  width: "120px",
-                  height: "auto",
-                  borderRadius: "6px",
-                  marginBottom: "8px",
+                  width: "48px",
+                  height: "48px",
+                  backgroundColor: "#f5f5f5",
+                  borderRadius: "8px",
+                  overflow: "hidden",
+                  flexShrink: 0,
                 }}
-              />
-            )}
+              >
+                {imageUrls[doc.id] && (
+                  <img
+                    src={imageUrls[doc.id]}
+                    alt="健診画像"
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                    }}
+                  />
+                )}
+              </div>
 
-            <p>📅 {doc.check_date}</p>
-
-            <CommonButton
-              label="詳細を見る"
-              href={`/protected/documents/${doc.id}`}
-            />
-          </div>
+              {/* 日付 */}
+              <div style={{ fontSize: "14px", color: "#555" }}>
+                📅 {doc.check_date}
+              </div>
+            </div>
+          </Link>
         ))}
       </section>
 
-      <br />
+      {/* 下部ボタン（← ここを戻してる） */}
+      <div className="max-w-[260px] mx-auto flex flex-col gap-4 mt-8">
+        <CommonButton
+          label="画像をアップロードする"
+          href="/protected/documents/upload"
+        />
+        <CommonButton label="戻る" href="/protected" />
+      </div>
 
-      <CommonButton
-        label="新しい画像をアップロード"
-        href="/protected/documents/upload"
-      />
-
-      <br />
-      <br />
-
-      <CommonButton label="戻る" href="/protected" />
-
-      <nav>
+      <nav style={{ marginTop: "24px" }}>
         <BottomNav />
       </nav>
     </main>

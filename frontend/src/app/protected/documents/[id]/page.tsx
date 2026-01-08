@@ -22,6 +22,7 @@ export default function DocumentDetailPage() {
   const [imageUrl, setImageUrl] = useState("");
   const [memo, setMemo] = useState("");
   const [saving, setSaving] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
 
   useEffect(() => {
     const fetchExam = async () => {
@@ -34,9 +35,7 @@ export default function DocumentDetailPage() {
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_API_BASE_URL}/examinations/${id}`,
         {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+          headers: { Authorization: `Bearer ${token}` },
         }
       );
 
@@ -83,40 +82,104 @@ export default function DocumentDetailPage() {
   if (!exam) return <p>読み込み中...</p>;
 
   return (
-    <main style={{ textAlign: "center" }}>
-      <h1>Frame14: 診断書詳細</h1>
+    <main style={{ textAlign: "center", padding: "16px" }}>
+      {/* 健診日 + mirror */}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: "8px",
+          marginBottom: "12px",
+        }}
+      >
+        <img
+          src="/image/mirror.png"
+          alt="確認中の歯ちゃん"
+          style={{ width: "36px", height: "auto" }}
+        />
+        <p style={{ margin: 0 }}>健診日：{exam.check_date}</p>
+      </div>
 
-      <p>健診日：{exam.check_date}</p>
-
+      {/* 診断書画像 */}
       {imageUrl && (
         <img
           src={imageUrl}
           alt="診断書画像"
-          style={{ width: "90%", maxWidth: "600px" }}
+          onClick={() => setShowPreview(true)}
+          style={{
+            width: "96%",
+            maxWidth: "720px",
+            marginBottom: "16px",
+            cursor: "zoom-in",
+            borderRadius: "8px",
+          }}
         />
       )}
 
-      {/* 👇 memo 入力 */}
-      <div style={{ marginTop: "20px" }}>
+      {/* 👇 画像拡大モーダル */}
+      {showPreview && (
+        <div
+          onClick={() => setShowPreview(false)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            backgroundColor: "rgba(0,0,0,0.7)",
+            zIndex: 1000,
+            overflow: "auto", // ← 重要：スクロール許可
+            padding: "16px",
+          }}
+        >
+          <img
+            src={imageUrl}
+            alt="診断書拡大"
+            style={{
+              display: "block",
+              margin: "0 auto",
+              width: "auto",
+              height: "auto",
+              minWidth: "100%",
+              backgroundColor: "#fff",
+              borderRadius: "8px",
+            }}
+          />
+        </div>
+      )}
+
+      {/* メモ */}
+      <div style={{ marginTop: "12px" }}>
         <h3>メモ</h3>
         <textarea
           value={memo}
           onChange={(e) => setMemo(e.target.value)}
-          rows={4}
-          style={{ width: "90%", maxWidth: "600px" }}
+          rows={3}
+          placeholder="ここにメモを入力してください"
+          style={{
+            width: "90%",
+            maxWidth: "600px",
+            backgroundColor: "#FFFFFF",
+            border: "1px solid #333",
+            borderRadius: "8px",
+            padding: "12px",
+            fontSize: "0.9rem",
+            lineHeight: "1.4",
+            boxSizing: "border-box",
+          }}
         />
-        <br />
-        <CommonButton
-          label={saving ? "保存中..." : "メモを保存"}
-          onClick={handleSaveMemo}
-        />
+        <div className="max-w-[260px] mx-auto flex flex-col gap-4 mt-4">
+          <CommonButton
+            label={saving ? "保存中..." : "メモを保存"}
+            onClick={handleSaveMemo}
+          />
+        </div>
       </div>
 
-      <br />
-      <CommonButton
-        label="一覧に戻る"
-        onClick={() => router.push("/protected/documents")}
-      />
+      <div className="max-w-[260px] mx-auto flex flex-col gap-4 mt-6">
+        <CommonButton
+          label="一覧に戻る"
+          onClick={() => router.push("/protected/documents")}
+        />
+      </div>
     </main>
   );
 }
