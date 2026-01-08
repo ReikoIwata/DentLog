@@ -4,7 +4,8 @@ interface ButtonProps {
   href?: string;
   onClick?: () => void;
   type?: "button" | "submit";
-  className?: string; 
+  className?: string;
+  disabled?: boolean;
 }
 
 export default function CommonButton({
@@ -12,13 +13,14 @@ export default function CommonButton({
   href,
   onClick,
   type = "button",
-  className = "", 
+  className = "",
+  disabled = false, 
 }: ButtonProps) {
   const ButtonElement = (
     <button
       type={type}
       onClick={onClick}
-      className={className}
+      disabled={disabled}
       style={{
         padding: "15px 20px",
         cursor: "pointer",

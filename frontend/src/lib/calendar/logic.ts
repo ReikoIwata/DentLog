@@ -11,7 +11,7 @@ export function getNextCheckupReminder(
   baseDate.setHours(0, 0, 0, 0);
 
   const futureEvents = events.filter(
-    (e) => new Date(e.event_date).getTime() >= baseDate.getTime()
+    (e) => new Date(e.date).getTime() >= baseDate.getTime()
   );
 
   if (!futureEvents.length) {
@@ -19,11 +19,11 @@ export function getNextCheckupReminder(
   }
 
   const sorted = futureEvents.sort(
-    (a, b) => new Date(a.event_date).getTime() - new Date(b.event_date).getTime()
+    (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
   );
 
   const next = sorted[0];
-  const eventDate = new Date(next.event_date);
+  const eventDate = new Date(next.date);
   eventDate.setHours(0, 0, 0, 0);
 
   const diffDays =
