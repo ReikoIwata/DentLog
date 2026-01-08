@@ -130,7 +130,7 @@ export default function ReservationTimePage() {
     const fetchEvent = async () => {
       const token = await auth.currentUser?.getIdToken();
 
-      const res = await fetch(`http://localhost:8000/calendar/events/${date}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/calendar/events/${date}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 

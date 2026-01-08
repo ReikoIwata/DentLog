@@ -39,7 +39,7 @@ export default function ReservationCalendarPage() {
         ).padStart(2, "0")}`;
 
         const res = await fetch(
-          `http://localhost:8000/calendar/events/${dateStr}`,
+          `${process.env.NEXT_PUBLIC_API_BASE_URL}/calendar/events/${dateStr}`,
           {
             headers: { Authorization: `Bearer ${token}` },
           }
