@@ -24,6 +24,7 @@ const [state, setState] = useState<ReminderState>({
       ? `次の健診日は${result.dateText}です`
       : "次回の健診予定はまだありません",
     before7: "健診は1週間後だよ！忘れないでね🦷",
+    
     before1: "明日は健診日！！診察券を忘れずに💳",
     today: "今日は健診日、気をつけて行ってらっしゃい✋",
   };
