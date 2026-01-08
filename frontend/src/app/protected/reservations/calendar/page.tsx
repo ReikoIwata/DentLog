@@ -7,6 +7,7 @@ import BottomNav from "@/components/ui/BottomNav";
 import { useRouter } from "next/navigation";
 import BigCalendar from "@/components/calendar/BigCalendar";
 import { CalendarEvent, RbcEvent } from "@/lib/calendar/types";
+import { isValidSelectionDate } from "@/lib/calendar/validation";
 
 export default function ReservationCalendarPage() {
   const router = useRouter();
@@ -15,9 +16,6 @@ export default function ReservationCalendarPage() {
   const [events, setEvents] = useState<CalendarEvent[]>([]);
   const [selectedType, setSelectedType] = useState<string | null>(null);
 
-  /**
-   * 並列フェッチによる高速化
-   */
   useEffect(() => {
     const fetchMonthEvents = async () => {
       const token = await auth.currentUser?.getIdToken();
@@ -27,7 +25,6 @@ export default function ReservationCalendarPage() {
       const month = currentDate.getMonth() + 1;
       const daysInMonth = new Date(year, month, 0).getDate();
       
-      // Promise.all を使い一斉にリクエストを送る
       const fetchPromises = [];
       for (let day = 1; day <= daysInMonth; day++) {
         const dateStr = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
@@ -55,7 +52,6 @@ export default function ReservationCalendarPage() {
     fetchMonthEvents();
   }, [currentDate]);
 
-  // UI用のフィルタリングロジック
   const filteredEvents = selectedType 
     ? events.filter(e => e.type === selectedType)
     : events;
@@ -66,18 +62,8 @@ export default function ReservationCalendarPage() {
     return { title: e.title, start, end, resource: e };
   });
 
-  /**
-   * 日付選択時のバリデーション（インライン）
-   */
   const handleSelectDate = (date: Date) => {
-    // 過去日付チェック
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    if (date < today) {
-      alert("過去の日付は予約できません。");
-      return;
-    }
-
+    if (!isValidSelectionDate(date)) return;
     const ymd = [
       date.getFullYear(), 
       String(date.getMonth() + 1).padStart(2, "0"), 
@@ -88,7 +74,7 @@ export default function ReservationCalendarPage() {
 
   return (
     <main style={{ height: "100dvh", display: "flex", flexDirection: "column", backgroundColor: "#fff", overflow: "hidden" }}>
-      {/* ヘッダー部分（泥臭い直書き） */}
+      {/* ヘッダー部分 */}
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 12px", borderBottom: "1px solid #eee", flexShrink: 0 }}>
         <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
           <button 
@@ -115,16 +101,17 @@ export default function ReservationCalendarPage() {
         </div>
       </header>
 
-      {/* カレンダー表示 */}
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "flex-start", alignItems: "center", width: "100%", paddingTop: "5px" }}>
-        <div style={{ width: "95%", aspectRatio: "1 / 1", maxWidth: "380px" }}>
+      {/* コンテンツエリア：justifyContent を space-between に変更 */}
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", alignItems: "center", width: "100%", padding: "5px 0 80px" }}>
+        
+        {/* カレンダー：高さを最大でも画面の60%程度に制限 */}
+        <div style={{ width: "95%", maxWidth: "380px", maxHeight: "60vh", flex: 1 }}>
           <BigCalendar 
             events={rbcEvents} 
             onSelectDate={handleSelectDate} 
             date={currentDate}
             onNavigate={setCurrentDate} 
             toolbar={false}
-            // EventItem も直書き
             components={{
               event: ({ event }: any) => (
                 <div style={{
@@ -142,8 +129,8 @@ export default function ReservationCalendarPage() {
           />
         </div>
 
-        {/* 登録ボタン */}
-        <div style={{ marginTop: "10px", width: "70%", maxWidth: "280px", display: "flex", justifyContent: "center" }}>
+        {/* 登録ボタン：必ずカレンダーの下に配置される */}
+        <div style={{ width: "70%", maxWidth: "280px", display: "flex", justifyContent: "center", paddingBottom: "10px" }}>
           <CommonButton label="家族のアカウントを追加" href="/protected/premium" />
         </div>
       </div>
