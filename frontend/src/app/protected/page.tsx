@@ -46,7 +46,10 @@ export default function HomePage() {
   };
 
   return (
-    <main className="relative h-screen w-full flex flex-col items-center overflow-hidden">
+    <main
+      className="relative h-screen w-full flex flex-col items-center overflow-hidden
+  bg-[url('/kirag21.png')] bg-cover bg-center bg-no-repeat"
+    >
       {/*リマインドセクション */}
       <section className="w-full flex justify-center mt-4 z-10">
         <div className="w-full max-w-md px-6">
