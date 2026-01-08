@@ -65,7 +65,7 @@ export default function HomePage() {
     <main className="relative h-screen w-full flex flex-col items-center overflow-hidden">
       {/* リマインド */}
       <section className="w-full flex justify-center mt-4 z-10">
-        <div className="w-full max-w-md px-6">
+        <div className="w-full max-w-md px-14">
           <ReminderCard
             iconPath="/information_icon.png"
             title="Next Check-up"
@@ -78,11 +78,11 @@ export default function HomePage() {
       <section onClick={handleCharacterClick} role="button">
         <div
           className={`
-            relative w-full h-full max-h-[300px]
-            flex items-center justify-center
-            transition-transform duration-300
-            ${isAnimating ? "scale-95 -translate-y-2" : "scale-100 translate-y-0"}
-          `}
+      relative w-full h-full max-h-[260px]
+      flex items-center justify-center
+      transition-transform duration-300
+      ${isAnimating ? "scale-95 -translate-y-2" : "scale-100 translate-y-0"}
+    `}
         >
           <Image
             src={characterImage}
