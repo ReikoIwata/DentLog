@@ -2,10 +2,10 @@ import { CalendarEvent } from "@/lib/calendar/types";
 import { auth } from "@/lib/infra/firebase";
 
 type CreateCalendarEventInput = {
-  type: "治療" | "定期健診";
+  type: "治療" | "健診";
   title: string; //DBに型を合わせる
   date: string; // ISO文字列 +09:00
-  memo: string | null;
+  // memo: string | null; FIXME: memo削除
 };
 
 

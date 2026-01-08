@@ -1,14 +1,16 @@
-//Frame7:カレンダーへの予定登録
 "use client";
+
 import { createCalendarEvent } from "@/lib/api/calendar";
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import { useSearchParams} from "next/navigation";
 import CommonButton from "@/components/ui/CommonButton";
 import BottomNav from "@/components/ui/BottomNav";
 import CommonInput from "@/components/ui/CommonInput";
 import "react-big-calendar/lib/css/react-big-calendar.css";
+import { auth } from "@/lib/infra/firebase";
 
-type EventType = "治療" | "定期健診" | null;
+
+type EventType = "治療" | "健診" | null;
 
 const CHARACTER_NORMAL = "/tooth_whichi.png";
 const CHARACTER_SUCCESS = "/tooth_success.png";
@@ -52,13 +54,13 @@ export default function ReservationTimePage() {
       const eventDateTime = `${date}T${String(hour).padStart(2, "0")}:${String(
         minute
       ).padStart(2, "0")}:00+09:00`;
-      
+
       try {
       await createCalendarEvent({
         type: eventType,
         title, //DBと型を合わせる
         date: eventDateTime,
-        memo: null,
+        // memo: null, FIXME: memo削除
       });
 
        setIsSuccess(true);
@@ -86,8 +88,64 @@ export default function ReservationTimePage() {
     margin: "4px",
     fontSize: "1rem",
     cursor: "pointer",
-    minWidth: "80px"      // ボタンのサイズを大きく
+    minWidth: "80px"
   };
+
+  const [events, setEvents] = useState<any[]>([]);
+
+  // 時間フォーマット関数（追加）
+  const formatTime = (iso: string) => {
+    const d = new Date(iso);
+    const hh = d.getHours().toString().padStart(2, "0");
+    const mm = d.getMinutes().toString().padStart(2, "0");
+    return `${hh}:${mm}`;
+  };
+
+  useEffect(() => {
+    if (!date) return;
+
+    const fetchEvent = async () => {
+      const token = await auth.currentUser?.getIdToken();
+
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/calendar/events/${date}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (!res.ok) {
+        console.error("API error:", res.status);
+        return;
+      }
+
+      const data = await res.json();
+      console.log("event data:", data);
+      setEvents(data);
+    };
+
+    fetchEvent();
+  }, [date]);
+
+  useEffect(() => {
+    if (!date) return;
+
+    const fetchEvent = async () => {
+      const token = await auth.currentUser?.getIdToken();
+
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/calendar/events/${date}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (!res.ok) {
+        console.error("API error:", res.status);
+        return;
+      }
+
+      const data = await res.json();
+      console.log("event data:", data);
+      setEvents(data);
+    };
+
+    fetchEvent();
+  }, [date]);
 
   return (
     <main className="reservation-time-page">
@@ -106,7 +164,7 @@ export default function ReservationTimePage() {
           width: 180, 
           position: "relative",
           zIndex: 1,         //  背面に配置
-          marginBottom: "-30px" //  下20%（約36px）をテキストと重ねて隠す
+          marginBottom: "-30px" //  下20%をテキストと重ねて隠す
              }}
         />
       </div>
@@ -139,8 +197,8 @@ export default function ReservationTimePage() {
           <CircleButton
             label="健診"
             color="#4dabf7"
-            selected={eventType === "定期健診"}
-            onClick={() => setEventType("定期健診")}
+            selected={eventType === "健診"}
+            onClick={() => setEventType("健診")}
           />
         </section>
       )}
