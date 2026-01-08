@@ -17,13 +17,13 @@ const localizer = dateFnsLocalizer({
 });
 
 type Props = {
-  events: RbcEvent[]; // ★ ここが重要
+  events: RbcEvent[];
   onSelectDate: (date: Date) => void;
 };
 
-const eventStyleGetter: EventPropGetter<RbcEvent> = (event) => {
+  const eventStyleGetter: EventPropGetter<RbcEvent> = (event) => {
   const isTreatment = event.resource.type === "治療";
-  const isCheckup = event.resource.type === "定期健診";
+  const isCheckup = event.resource.type === "健診";
 
   return {
     style: {
@@ -44,13 +44,16 @@ export default function BigCalendar({ events, onSelectDate }: Props) {
   return (
     <Calendar
       localizer={localizer}
-      events={events} // ★ そのまま渡す
+      events={events}
       startAccessor="start"
       endAccessor="end"
       titleAccessor="title"
       views={["month"]}
       selectable
-      onSelectSlot={(slot) => onSelectDate(slot.start)}
+      onSelectSlot={(slot) => {
+      console.log("selected:", slot.start);
+              
+        onSelectDate(slot.start)}}
       eventPropGetter={eventStyleGetter}
       style={{ height: "80vh" }}
     />

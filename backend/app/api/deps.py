@@ -1,29 +1,33 @@
-from fastapi import Depends, HTTPException, status, Security
+# app/api/deps.py
+from fastapi import Depends, HTTPException, status, Security, Request
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.ext.asyncio import AsyncSession
+import logging
 
 from app.core.auth import verify_firebase_token, FirebaseAuthError
 from app.db.session import get_db
 from app.crud.user import get_or_create_user
 from app.models.user import User
-import logging
 
 logger = logging.getLogger(__name__)
-security = HTTPBearer() 
+security = HTTPBearer(auto_error=False)  # ← ★ここ重要
 
 async def get_current_user(
+    request: Request,
     credentials: HTTPAuthorizationCredentials = Security(security),
     db: AsyncSession = Depends(get_db),
 ) -> User:
-    print("credentials:", credentials)  # ← ★ここ！！！
-    
+    # ✅ CORS preflight を素通し
+    if request.method == "OPTIONS":
+        return None
+
     if credentials is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Not authenticated",
         )
 
-    token = credentials.credentials  # Bearer は除去済み
+    token = credentials.credentials
 
     try:
         decoded = verify_firebase_token(token)

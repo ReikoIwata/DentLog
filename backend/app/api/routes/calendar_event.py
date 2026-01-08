@@ -46,10 +46,9 @@ async def get_events(
         EventResponse(
             id=e.id,
             user_id=str(e.user_id),
-            event_date=e.event_date.isoformat(),
+            date=e.event_date.isoformat(), #dateに統一
             type=e.type,
             title=e.title,
-            memo=getattr(e, "memo", None)  # OptionalなのでDBになくてもOK
         )
         for e in events
     ]
@@ -66,7 +65,7 @@ async def create_event(
         user_id=current_user.id,
         event_date=datetime.fromisoformat(payload.date),
         type=payload.type,
-        title=payload.memo,  # DBにmemoがない場合は title に入れている
+        title=payload.title,  # DBにmemoがない場合は title に入れている
     )
 
     db.add(new_event)
@@ -76,10 +75,9 @@ async def create_event(
     return EventResponse(
         id=new_event.id,
         user_id=str(new_event.user_id),
-        event_date=new_event.event_date.isoformat(),
+        date=new_event.event_date.isoformat(), #dateに統一
         type=new_event.type,
-        title=new_event.title, 
-        memo=new_event.title # ← memoとしても返す（仕様上そうしたいなら）
+        title=new_event.title,
     )
 
 # ---------- PUT: イベント更新 ----------

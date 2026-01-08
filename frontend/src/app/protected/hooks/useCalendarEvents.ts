@@ -27,9 +27,15 @@ export function useCalendarEvents(): CalendarEventsState {
 
   useEffect(() => {
     const fetchEvents = async () => {
+      setIsLoading(true);
+      setError(null);
+
       try {
         const user = auth.currentUser;
-        if (!user) return;
+        if (!user) {
+          setEvents([]);
+          return;
+        }
 
         const token = await user.getIdToken();
         const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL!;
@@ -45,25 +51,32 @@ export function useCalendarEvents(): CalendarEventsState {
         // todayを含む8日分を取得する（8回fetchする）
         const responses = await Promise.all(
           dates.map(async (date) => {
+            try {
             const res = await fetch(
               `${baseUrl}/calendar/events/${date}`,
-              {
-                headers: { Authorization: `Bearer ${token}` },
-              }
+              { headers: { Authorization: `Bearer ${token}` },}
             );
+
             if (!res.ok) {
-              throw new Error(`failed to fetch events: ${date}`);
+              // 予定なし・422・404 は正常系として空扱い
+              return [];
             }
-            return res.json();
-          })
-        );
+            return await res.json();
+          } catch {
+            // 通信失敗も空扱いにする
+            return [];
+          }
+        })
+      );
+
 
          // フラット化
         const flat = responses.flat();
 
         // 正規化
         const normalized: CalendarEvent[] = flat.map((e: any) => ({
-          event_date: e.event_date ?? e.date,
+          date: e.event_date ?? e.date,
+          title: e.title ?? e.type,
           type: e.type,
           memo: e.memo ?? null,
           id: e.id,
@@ -76,8 +89,10 @@ export function useCalendarEvents(): CalendarEventsState {
         );
 
         setEvents(unique); 
-      } catch (e) {
+      } catch  {
+        // 全体構造が壊れた
         setError("カレンダー取得に失敗しました");
+        setEvents([]);
       } finally {
         setIsLoading(false);
       }

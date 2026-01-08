@@ -34,3 +34,33 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Firebase Storage Security Rules
+
+本アプリでは、Firebase Storage に保存された画像について  
+**ログイン済みの本人ユーザーのみが read / write 可能** となるよう制御しています。
+
+この制御は **フロントエンド・バックエンド双方とは独立した  
+Firebase（インフラレイヤー）側のセキュリティ機構** によって実現されています。
+
+```js
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // documents/{userId}/ 以下は本人のみアクセス可能
+    match /documents/{userId}/{allPaths=**} {
+      allow read, write: if request.auth != null
+                          && request.auth.uid == userId;
+    }
+  }
+}
+```
+
+### Storage Path Design
+
+Image files are stored per user as follows:
+
+documents/{userId}/{imageId}.jpg
+
+This path structure works together with the Security Rules
+to ensure that users can only access their own files.

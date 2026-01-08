@@ -1,6 +1,5 @@
 //Frame5:カレンダー機能
 "use client";
-// import Link from "next/link";
 import { auth } from "@/lib/infra/firebase";
 import { useState, useEffect } from "react";
 import CommonButton from "@/components/ui/CommonButton";
@@ -9,7 +8,6 @@ import { useRouter } from "next/navigation";
 import BigCalendar from "@/components/calendar/BigCalendar";
 import { CalendarEvent } from "@/lib/calendar/types";
 import { RbcEvent } from "@/lib/calendar/types";
-//import { mockEvents } from "@/lib/calendar/mock";
 
 export default function ReservationCalendarPage() {
   const router = useRouter();
@@ -17,7 +15,7 @@ export default function ReservationCalendarPage() {
   const [events, setEvents] = useState<CalendarEvent[]>([]);
 
   useEffect(() => {
-    const fetchMonthEvents = async () => {
+      const fetchMonthEvents = async () => {
       const token = await auth.currentUser?.getIdToken();
 
       const year = 2026;
@@ -25,10 +23,11 @@ export default function ReservationCalendarPage() {
 
       const daysInMonth = new Date(year, month, 0).getDate();
       type BackendEvent = {
+        date: any;
         id: number;
         user_id: number;
         event_date: string;
-        type: "治療" | "定期健診";
+        type: "治療" | "健診";
         title: string;
       };
 
@@ -40,7 +39,7 @@ export default function ReservationCalendarPage() {
         ).padStart(2, "0")}`;
 
         const res = await fetch(
-          `http://localhost:8000/calendar/events/${dateStr}`,
+          `${process.env.NEXT_PUBLIC_API_BASE_URL}/calendar/events/${dateStr}`,
           {
             headers: { Authorization: `Bearer ${token}` },
           }
@@ -57,8 +56,9 @@ export default function ReservationCalendarPage() {
         user_id: ev.user_id,
         type: ev.type,
         title: ev.title ?? ev.type,
-        event_date: ev.event_date, // ← ISO文字列のまま渡す
-      }));
+        date: ev.date,
+   }));
+
 
       setEvents(formatted);
     };
@@ -67,7 +67,7 @@ export default function ReservationCalendarPage() {
   }, []);
 
   const rbcEvents: RbcEvent[] = events.map((e) => {
-    const start = new Date(e.event_date);
+    const start = new Date(e.date);
     const end = new Date(start.getTime() + 30 * 60 * 1000);
 
     return {
@@ -77,8 +77,6 @@ export default function ReservationCalendarPage() {
       resource: e,
     };
   });
-
-  console.log("親で作った rbcEvents:", rbcEvents);
 
   const handleSelectDate = (date: Date) => {
     const ymd = [
@@ -93,14 +91,13 @@ export default function ReservationCalendarPage() {
   return (
     <main>
       <header>
-        <h1>カレンダー</h1>
+
       </header>
 
       <div>
         <BigCalendar events={rbcEvents} onSelectDate={handleSelectDate} />
       </div>
       <nav className="premium-cta">
-        <p>※プレミアム会員限定機能</p>
         <CommonButton
           label="家族のアカウントを追加"
           href="/protected/premium"
