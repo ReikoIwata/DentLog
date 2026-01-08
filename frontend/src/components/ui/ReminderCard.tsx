@@ -19,8 +19,10 @@ export default function ReminderCard({
       )}
       {/* テキストエリア */}
       <div className="flex-1">
-        <h3 className="font-bold text-gray-500 text-sm tracking-widest mb-1">{title}</h3>
-        <p className="font-mono font-bold text-lg text-gray-800 leading-tight mt-0.5">
+        <h3 className="font-bold text-gray-500 text-sm tracking-widest mb-1">
+          {title}
+        </h3>
+        <p className="font-mono font-bold text-base text-gray-800 leading-tight mt-0.5">
           {description}
         </p>
       </div>

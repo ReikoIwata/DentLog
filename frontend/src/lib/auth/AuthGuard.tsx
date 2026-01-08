@@ -42,19 +42,24 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      {/* protected 共通ヘッダー */}
-      <header className="flex justify-end items-center h-8 px-4">
-        <button onClick={handleLogout}>
-          <Image
-            src="/icons8-出口-50.png"
-            alt="ログアウト"
-            width={24}
-            height={24}
-          />
-        </button>
-      </header>
+      {/* ログアウトボタン（右上固定） */}
+      <button
+        onClick={handleLogout}
+        className="
+        fixed top-2 right-2
+        z-50
+        p-2
+      "
+      >
+        <Image
+          src="/icons8-出口-50.png"
+          alt="ログアウト"
+          width={24}
+          height={24}
+        />
+      </button>
 
-      <main className="flex-1">{children}</main>
+      <main>{children}</main>
     </>
   );
 }
