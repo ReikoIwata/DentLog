@@ -9,6 +9,7 @@ export default function PremiumLayout({
         minHeight: "100vh",
         backgroundColor: "#E6F6F1", // Frame12 に合わせた背景
         fontFamily: "Arial, Helvetica, sans-serif", // ← これを追加
+        overflowY: "auto",
       }}
     >
       {children}

@@ -18,27 +18,38 @@ type Examination = {
 export default function DocumentListPage() {
   const [documents, setDocuments] = useState<Examination[]>([]);
   const [imageUrls, setImageUrls] = useState<Record<number, string>>({});
+  const [error, setError] = useState<string | null>(null);
 
   // ① DB から examinations を取得
   useEffect(() => {
     const fetchDocuments = async () => {
-      const auth = getAuth();
-      const user = auth.currentUser;
-      if (!user) return;
+      try {
+        const auth = getAuth();
+        const user = auth.currentUser;
+        if (!user) return;
 
-      const token = await user.getIdToken();
+        const token = await user.getIdToken();
 
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL}/examinations`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_API_BASE_URL}/examinations`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        if (!res.ok) {
+          setError("データの取得に失敗しました。");
+          return;
         }
-      );
 
-      const data = await res.json();
-      setDocuments(data);
+        const data = await res.json();
+        setDocuments(data);
+      } catch (err) {
+        console.error("一覧取得失敗", err);
+        setError("データの取得に失敗しました。");
+      }
     };
 
     fetchDocuments();
@@ -56,6 +67,9 @@ export default function DocumentListPage() {
           urls[doc.id] = url;
         } catch (err) {
           console.error("画像取得失敗", err);
+          setError(
+            "画像の取得に失敗しました。時間をおいて再度お試しください。"
+          );
         }
       }
 
@@ -69,7 +83,19 @@ export default function DocumentListPage() {
 
   return (
     <main>
-      <h1 style={{ marginBottom: "16px" }}></h1>
+      {/* エラーメッセージ */}
+      {error && (
+        <p
+          style={{
+            color: "#c0392b",
+            textAlign: "center",
+            fontSize: "14px",
+            marginBottom: "12px",
+          }}
+        >
+          ⚠️ {error}
+        </p>
+      )}
 
       {/* 歯ちゃん */}
       <div
@@ -93,7 +119,9 @@ export default function DocumentListPage() {
       <section
         style={{ display: "flex", flexDirection: "column", gap: "16px" }}
       >
-        {documents.length === 0 && <p>まだ画像がありません</p>}
+        {!error && documents.length === 0 && (
+          <p style={{ textAlign: "center" }}>まだ画像がありません</p>
+        )}
 
         {documents.map((doc) => (
           <Link
@@ -103,7 +131,7 @@ export default function DocumentListPage() {
           >
             <div
               style={{
-                backgroundColor: "#ffffff", // ← サムネ背景を白に
+                backgroundColor: "#ffffff",
                 borderRadius: "12px",
                 padding: "8px",
                 display: "flex",
@@ -111,11 +139,11 @@ export default function DocumentListPage() {
                 gap: "8px",
                 boxShadow: "0 2px 6px rgba(0,0,0,0.08)",
                 cursor: "pointer",
-                maxWidth: "300px",
+                maxWidth: "280px",
                 margin: "0 auto",
               }}
             >
-              {/* 正方形サムネ */}
+              {/* サムネ */}
               <div
                 style={{
                   width: "48px",
@@ -140,7 +168,14 @@ export default function DocumentListPage() {
               </div>
 
               {/* 日付 */}
-              <div style={{ fontSize: "14px", color: "#555" }}>
+              <div
+                style={{
+                  fontSize: "14px",
+                  color: "#555",
+                  flex: 1,
+                  textAlign: "center",
+                }}
+              >
                 📅 {doc.check_date}
               </div>
             </div>
@@ -148,7 +183,7 @@ export default function DocumentListPage() {
         ))}
       </section>
 
-      {/* 下部ボタン（← ここを戻してる） */}
+      {/* 下部ボタン */}
       <div className="max-w-[260px] mx-auto flex flex-col gap-4 mt-8">
         <CommonButton
           label="画像をアップロードする"
