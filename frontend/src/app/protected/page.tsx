@@ -78,7 +78,7 @@ export default function HomePage() {
       <section onClick={handleCharacterClick} role="button">
         <div
           className={`
-      relative w-full h-full max-h-[240px]
+      relative w-full h-full max-h-[260px]
       flex items-center justify-center
       transition-transform duration-300
       ${isAnimating ? "scale-95 -translate-y-2" : "scale-100 translate-y-0"}
