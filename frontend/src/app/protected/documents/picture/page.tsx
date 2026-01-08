@@ -5,7 +5,7 @@ import Image from "next/image";
 export default function DocumentPicturePage() {
   return (
     <main>
-      <h1>Frame 14: 書類・写真の詳細</h1>
+      <h1>書類・写真の詳細</h1>
 
       <div
         style={{

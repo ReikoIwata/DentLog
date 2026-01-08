@@ -5,5 +5,10 @@ export default function ProtectedLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <AuthGuard>{children}</AuthGuard>;
+  return (
+    <AuthGuard>
+      {/* 👇 BottomNav 分の余白を確保 */}
+      <main className="pb-24">{children}</main>
+    </AuthGuard>
+  );
 }
