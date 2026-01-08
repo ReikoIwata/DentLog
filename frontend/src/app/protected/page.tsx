@@ -15,6 +15,11 @@ const TOOTH_IMAGES = [
   "/image/with_mini.png",
   "/image/sleeping.png",
   "/image/note.png",
+  "/image/appointment.png",
+  "/image/bad.png",
+  "/image/floce.png",
+  "/image/goot.png",
+  "/image/remind.tomorrow.png",
 ];
 
 export default function HomePage() {
@@ -62,7 +67,15 @@ export default function HomePage() {
   };
 
   return (
-    <main className="relative h-screen w-full flex flex-col items-center overflow-hidden">
+    <main
+      className="
+    relative h-screen w-full
+    flex flex-col items-center
+    overflow-hidden
+    bg-[url('/image/tooth_bg_sky.png')]
+    bg-cover bg-center bg-no-repeat
+  "
+    >
       {/* リマインド */}
       <section className="w-full flex justify-center mt-4 z-10">
         <div className="w-full max-w-md px-14">
