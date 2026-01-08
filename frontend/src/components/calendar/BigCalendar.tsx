@@ -1,10 +1,12 @@
 "use client";
+
 import { Calendar, dateFnsLocalizer } from "react-big-calendar";
 import { format, parse, startOfWeek, getDay } from "date-fns";
 import { ja } from "date-fns/locale";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 import "@/styles/big-calendar.css";
 import { RbcEvent } from "@/lib/calendar/types";
+import type { EventPropGetter } from "react-big-calendar";
 
 const localizer = dateFnsLocalizer({
   format,
@@ -17,44 +19,47 @@ const localizer = dateFnsLocalizer({
 type Props = {
   events: RbcEvent[];
   onSelectDate: (date: Date) => void;
-  date: Date; // UI調整用
+  date: Date;
   onNavigate: (date: Date) => void;
   toolbar: boolean;
+  components?: any;
 };
 
-export default function BigCalendar({ events, onSelectDate, date, toolbar }: Props) {
+  const eventStyleGetter: EventPropGetter<RbcEvent> = (event) => {
+  const isTreatment = event.resource.type === "治療";
+  const isCheckup = event.resource.type === "健診";
+
+  return {
+    style: {
+      backgroundColor: isTreatment ? "#ff6b6b" : "#4dabf7",
+      borderRadius: "999px",
+      color: "#fff",
+      border: "none",
+      padding: "2px 6px",
+      fontSize: "12px",
+      textAlign: "center",
+    },
+  };
+};
+
+export default function BigCalendar({ events, onSelectDate }: Props) {
+  console.log("BigCalendar props events:", events);
+
   return (
-    <div style={{ height: "100%", width: "100%" }}>
-      <Calendar
-        localizer={localizer}
-        events={events}
-        startAccessor="start"
-        endAccessor="end"
-        views={["month"]}
-        selectable
-        onSelectSlot={(slot) => onSelectDate(slot.start)}
-        style={{ height: "100%" }}
-        date={date}
-        toolbar={toolbar}
-        culture="ja"
-        // カレンダーのtitle;5文字表示のスタイル
-        components={{
-          event: ({ event }: any) => (
-            <div style={{
-              backgroundColor: event.resource.type === "治療" ? "#ff6b6b" : "#4dabf7",
-              borderRadius: "4px",
-              color: "#fff",
-              padding: "1px 2px",
-              fontSize: "9px",
-              whiteSpace: "nowrap",
-              overflow: "hidden",
-              lineHeight: "1.2"
-            }}>
-              {event.title}
-            </div>
-          )
-        }}
-      />
-    </div>
+    <Calendar
+      localizer={localizer}
+      events={events}
+      startAccessor="start"
+      endAccessor="end"
+      titleAccessor="title"
+      views={["month"]}
+      selectable
+      onSelectSlot={(slot) => {
+      console.log("selected:", slot.start);
+              
+        onSelectDate(slot.start)}}
+      eventPropGetter={eventStyleGetter}
+      style={{ height: "80vh" }}
+    />
   );
 }
