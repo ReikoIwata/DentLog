@@ -11,117 +11,99 @@ import { isValidSelectionDate } from "@/lib/calendar/validation";
 
 export default function ReservationCalendarPage() {
   const router = useRouter();
-
   const [currentDate, setCurrentDate] = useState(new Date(2026, 0, 1));
   const [events, setEvents] = useState<CalendarEvent[]>([]);
-  const [selectedType, setSelectedType] = useState<string | null>(null);
+  const [selectedType, setSelectedType] = useState<"治療" | "健診" | null>(null);
 
+  // 並列フェッチロジック：読み込みを速くする
   useEffect(() => {
     const fetchMonthEvents = async () => {
       const token = await auth.currentUser?.getIdToken();
       if (!token) return;
-
       const year = currentDate.getFullYear();
       const month = currentDate.getMonth() + 1;
       const daysInMonth = new Date(year, month, 0).getDate();
-      
       const fetchPromises = [];
       for (let day = 1; day <= daysInMonth; day++) {
         const dateStr = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-        const url = `${process.env.NEXT_PUBLIC_API_BASE_URL}/calendar/events/${dateStr}`;
-        
         fetchPromises.push(
-          fetch(url, { headers: { Authorization: `Bearer ${token}` } })
+          fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/calendar/events/${dateStr}`, 
+            { headers: { Authorization: `Bearer ${token}` } })
             .then(res => res.ok ? res.json() : [])
             .catch(() => [])
         );
       }
-
       const results = await Promise.all(fetchPromises);
-      const allEvents = results.flat();
-
-      const formatted = allEvents.map((ev: any) => ({
-        id: ev.id,
-        user_id: ev.user_id,
-        type: ev.type,
-        title: ev.title ?? ev.type,
-        date: ev.date,
-      }));
-      setEvents(formatted);
+      setEvents(results.flat().map((ev: any) => ({
+        id: ev.id, user_id: ev.user_id, type: ev.type,
+        title: ev.title ?? ev.type, date: ev.date,
+      })));
     };
     fetchMonthEvents();
   }, [currentDate]);
 
-  const filteredEvents = selectedType 
-    ? events.filter(e => e.type === selectedType)
-    : events;
-
-  const rbcEvents: RbcEvent[] = filteredEvents.map((e) => {
-    const start = new Date(e.date);
-    const end = new Date(start.getTime() + 30 * 60 * 1000);
-    return { title: e.title, start, end, resource: e };
-  });
+  const rbcEvents: RbcEvent[] = events
+    .filter(e => !selectedType || e.type === selectedType)
+    .map((e) => ({
+      title: e.title,
+      start: new Date(e.date),
+      end: new Date(new Date(e.date).getTime() + 30 * 60 * 1000),
+      resource: e
+    }));
 
   const handleSelectDate = (date: Date) => {
     if (!isValidSelectionDate(date)) return;
-    const ymd = [
-      date.getFullYear(), 
-      String(date.getMonth() + 1).padStart(2, "0"), 
-      String(date.getDate()).padStart(2, "0")
-    ].join("-");
+    const ymd = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
     router.push(`/protected/reservations/time?date=${ymd}`);
   };
 
   return (
     <main style={{ height: "100dvh", display: "flex", flexDirection: "column", backgroundColor: "#fff", overflow: "hidden" }}>
-      {/* ヘッダー部分 */}
+      {/* ヘッダー */}
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 12px", borderBottom: "1px solid #eee", flexShrink: 0 }}>
         <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-          <button 
-            onClick={() => setCurrentDate(new Date(currentDate.setMonth(currentDate.getMonth() - 1)))}
-            style={{ padding: "4px 8px", border: "1px solid #ddd" }}
-          >＜</button>
-          <button 
-            onClick={() => setCurrentDate(new Date(currentDate.setMonth(currentDate.getMonth() + 1)))}
-            style={{ padding: "4px 8px", border: "1px solid #ddd" }}
-          >＞</button>
+          <button style={navBtnStyle} onClick={() => {
+            const d = new Date(currentDate);
+            d.setMonth(d.getMonth() - 1);
+            setCurrentDate(d);
+          }}>＜</button>
+          <button style={navBtnStyle} onClick={() => {
+            const d = new Date(currentDate);
+            d.setMonth(d.getMonth() + 1);
+            setCurrentDate(d);
+          }}>＞</button>
           <span style={{ fontSize: "14px", fontWeight: "bold" }}>
             {currentDate.getFullYear()}/{currentDate.getMonth() + 1}
           </span>
         </div>
+
+        {/* ①の赤青丸ボタンを復活 */}
         <div style={{ display: "flex", gap: "16px" }}>
-          <div onClick={() => setSelectedType(selectedType === "治療" ? null : "治療")} style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
-            <div style={{ width: "20px", height: "20px", borderRadius: "50%", border: "2px solid #ff6b6b", backgroundColor: selectedType === "治療" ? "#ff6b6b" : "#eee" }} />
-            <span style={{ fontSize: "22px", fontWeight: "bold", color: selectedType === "治療" ? "#ff6b6b" : "#999" }}>治療</span>
-          </div>
-          <div onClick={() => setSelectedType(selectedType === "健診" ? null : "健診")} style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
-            <div style={{ width: "20px", height: "20px", borderRadius: "50%", border: "2px solid #4dabf7", backgroundColor: selectedType === "健診" ? "#4dabf7" : "#eee" }} />
-            <span style={{ fontSize: "22px", fontWeight: "bold", color: selectedType === "健診" ? "#4dabf7" : "#999" }}>健診</span>
-          </div>
+          <LegendItem 
+            label="治療" color="#ff6b6b" active={selectedType === "治療"} 
+            onClick={() => setSelectedType(selectedType === "治療" ? null : "治療")} 
+          />
+          <LegendItem 
+            label="健診" color="#4dabf7" active={selectedType === "健診"} 
+            onClick={() => setSelectedType(selectedType === "健診" ? null : "健診")} 
+          />
         </div>
       </header>
 
-      {/* コンテンツエリア：justifyContent を space-between に変更 */}
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", alignItems: "center", width: "100%", padding: "5px 0 80px" }}>
+      {/* メインエリア */}
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", overflowY: "auto", paddingBottom: "80px" }}>
         
-        {/* カレンダー：高さを最大でも画面の60%程度に制限 */}
-        <div style={{ width: "95%", maxWidth: "380px", maxHeight: "60vh", flex: 1 }}>
+        {/* カレンダーを正方形で固定 */}
+        <div style={{ width: "95%", maxWidth: "380px", aspectRatio: "1/1", marginTop: "10px", flexShrink: 0 }}>
           <BigCalendar 
             events={rbcEvents} 
             onSelectDate={handleSelectDate} 
             date={currentDate}
-            onNavigate={setCurrentDate} 
+            onNavigate={(newDate) => setCurrentDate(newDate)} 
             toolbar={false}
             components={{
               event: ({ event }: any) => (
-                <div style={{
-                  backgroundColor: event.resource.type === "治療" ? "#ff6b6b" : "#4dabf7",
-                  color: "#fff",
-                  fontSize: "10px",
-                  padding: "1px 2px",
-                  borderRadius: "2px",
-                  overflow: "hidden"
-                }}>
+                <div style={{ backgroundColor: event.resource.type === "治療" ? "#ff6b6b" : "#4dabf7", color: "#fff", fontSize: "10px", padding: "1px", borderRadius: "2px" }}>
                   {event.title}
                 </div>
               )
@@ -129,13 +111,43 @@ export default function ReservationCalendarPage() {
           />
         </div>
 
-        {/* 登録ボタン：必ずカレンダーの下に配置される */}
-        <div style={{ width: "70%", maxWidth: "280px", display: "flex", justifyContent: "center", paddingBottom: "10px" }}>
+        {/* ボタン */}
+        <div style={{ marginTop: "20px", width: "80%", maxWidth: "300px", flexShrink: 0 }}>
           <CommonButton label="家族のアカウントを追加" href="/protected/premium" />
         </div>
       </div>
       
       <BottomNav />
     </main>
+  );
+}
+
+// ①からコピーしたスタイル
+const navBtnStyle = {
+  padding: "4px 8px",
+  borderRadius: "4px",
+  border: "1px solid #ddd",
+  backgroundColor: "#fff",
+  fontSize: "14px",
+  fontWeight: "bold" as const
+};
+
+// ①からコピーした丸ボタンコンポーネント
+function LegendItem({ label, color, active, onClick }: any) {
+  return (
+    <div onClick={onClick} style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
+      <div style={{
+        width: "20px", 
+        height: "20px", 
+        borderRadius: "50%",
+        backgroundColor: active ? color : "#eee",
+        border: `2px solid ${color}`
+      }} />
+      <span style={{ 
+        fontSize: "22px", 
+        color: active ? color : "#999", 
+        fontWeight: "bold" 
+      }}>{label}</span>
+    </div>
   );
 }
