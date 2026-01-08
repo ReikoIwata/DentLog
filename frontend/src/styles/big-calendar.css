@@ -88,3 +88,17 @@
 .reservation-time-page button:hover {
   background: #339af0;
 }
+
+
+.rbc-event, .rbc-event.rbc-selected {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* 青い枠を消す */
+.rbc-day-bg.rbc-selected-cell {
+  background-color: transparent !important;
+  outline: none !important;
+}

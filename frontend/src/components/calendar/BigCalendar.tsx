@@ -19,6 +19,10 @@ const localizer = dateFnsLocalizer({
 type Props = {
   events: RbcEvent[];
   onSelectDate: (date: Date) => void;
+  date: Date;
+  onNavigate: (date: Date) => void;
+  toolbar: boolean;
+  components?: any;
 };
 
   const eventStyleGetter: EventPropGetter<RbcEvent> = (event) => {
