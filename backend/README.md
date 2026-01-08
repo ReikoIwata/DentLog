@@ -108,6 +108,40 @@ AI 機能を利用するには、以下の環境変数の設定が必要です�
 3. **実行**: 鍵マークが閉まった状態になれば、各 API の `Execute` が可能になります。
 
 ---
+## Stripe 連携の開発手順（チーム共通）
+
+本プロジェクトでは Stripe 決済および Webhook を利用しています。チームメンバーは以下の手順でローカル環境を構築してください。
+
+### 1. 共有 API キーの設定 (.env)
+Notion 等で共有されている以下のキーを `.env` に設定してください。
+- STRIPE_SECRET_KEY: Stripe ダッシュボードから取得したシークレットキー。
+- STRIPE_SUCCESS_URL: 決済完了後の戻り先（例: http://localhost:3000/protected/reservations/calendar）。
+- STRIPE_CANCEL_URL: 決済キャンセル時の戻り先。
+- STRIPE_WEBHOOK_SECRET: 次の手順で取得する値を設定します。
+
+### 2. Webhook のローカル転送設定（重要）
+決済成功通知（Webhook）をローカル環境で受け取り、DB を更新するために Stripe CLI を使用します。
+
+1. **Stripe へのログイン**
+   `docker compose exec stripe-cli stripe login`
+   表示された URL をブラウザで開き、承認してください。
+2. **Webhook 待機の開始**
+   `docker compose exec stripe-cli stripe listen --forward-to api:8000/payment/webhook`
+3. **ローカル専用シークレットの設定**
+   実行後、ターミナルに表示される Your webhook signing secret is whsec_... をコピーし、.env の STRIPE_WEBHOOK_SECRET に貼り付けてください
+
+   💡設定後は `docker compose up -d api` でバックエンドを再起動してください。
+
+3. 動作確認と DB 状態のチェック
+フロントエンドの「プレミアムに申し込む」ボタンから決済を行い、完了後に DB に正しく反映されているか確認します。
+
+Bash
+
+### DB 内の購読情報を確認
+
+`docker compose exec db psql -U postgres -d app_db -c "SELECT user_id, status, current_period_end FROM subscriptions;"`
+status が active になっていれば、Webhook による同期が成功しています。
+---
 
 ## ログの確認とデバッグ
 
