@@ -53,5 +53,17 @@ services:
     depends_on:
       - db
 
+  stripe-cli:
+    image: stripe/stripe-cli
+    container_name: stripe-cli
+    restart: unless-stopped
+    command: >
+      listen --forward-to api:8000/payment/webhook
+      --api-key ${STRIPE_SECRET_KEY}
+    env_file:
+      - .env
+    depends_on:
+      - api
+
 volumes:
   postgres_data:
