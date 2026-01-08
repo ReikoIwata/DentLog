@@ -1,45 +1,106 @@
-import logging 
+import logging
+import random
 from openai import OpenAI
 from app.config import settings
 
 # loggerの設定
 logger = logging.getLogger(__name__)
 
-# config.pyで追加した openai_api_key を使用
+# OpenAI クライアント
 client = OpenAI(api_key=settings.openai_api_key)
 
+# ===== テーマ定義（topic + よくある誤解） =====
+TOPICS = [
+    {
+        "topic": "歯磨きのタイミング",
+        "misconception": "朝だけ磨けば十分と思われがち"
+    },
+    {
+        "topic": "フロスの大切さ",
+        "misconception": "歯磨きだけで汚れは全部落ちると思われがち"
+    },
+    {
+        "topic": "間食と虫歯",
+        "misconception": "甘い物を少量なら何回食べても大丈夫と思われがち"
+    },
+    {
+        "topic": "寝る前のケア",
+        "misconception": "眠い日は歯磨きを省いても問題ないと思われがち"
+    },
+    {
+        "topic": "定期検診の意味",
+        "misconception": "痛くなってから歯医者に行けばいいと思われがち"
+    },
+]
+
 def generate_ai_advice(request_data) -> str:
-    # NOTE: MVPでは単発のアドバイス生成のみ対応
+    """
+    歯科アドバイスを1つ生成する
+    - MVPでは単発生成のみ
+    - 失敗時は固定メッセージを返す
+    """
     logger.info(f"AI生成リクエスト: user={request_data.username}")
-    
+
+    # topic をランダム選択
+    selected = random.choice(TOPICS)
+    topic = selected["topic"]
+    misconception = selected["misconception"]
+
     try:
-        # ここで本物のAIを呼び出す
-        # TODO: 将来的にモデル名を env から切り替えられるようにする
+        system_prompt = f"""
+あなたは予防歯科のキャラクター「歯ちゃん」です。
+
+以下の条件を守って、今日のワンポイント歯科アドバイスを作ってください。
+
+【基本ルール】
+・30〜50文字
+・やさしく、子どもにも伝わる表現
+・説教くさくしない
+・語尾は可愛く（〜だね！🦷）
+・医学的に正しい内容
+
+【内容ルール】
+以下のうち【1つ以上】を自然に含めてください。
+・よくある歯科の誤解をやさしく正す
+・今日すぐできる予防行動
+・放置すると起こりやすい将来リスク
+
+【テーマ】
+「{topic}」
+
+【参考（使っても使わなくてもOK）】
+よくある誤解例：
+「{misconception}」
+
+※毎回少し表現を変え、同じ文にならないよう工夫してください。
+"""
+
+        user_prompt = (
+            f"{request_data.username}さんに向けて、"
+            "今日のワンポイント予防歯科アドバイスを1つ教えてください。"
+        )
+
         response = client.chat.completions.create(
             model="gpt-4o-mini",
             messages=[
-                {
-                    "role": "system", 
-                    "content": (
-                        "あなたは親切な歯科助手キャラクター「歯ちゃん」です。"
-                        "30文字以内で、具体的かつ予防に繋がる歯科アドバイスをしてください。"
-                        "『フロスで歯周病を防ごう』『フッ素で虫歯を予防だよ』など、"
-                        "何のためのケアかを簡潔に伝え、語尾は可愛く（〜だね！🦷）してください。"
-                        "毎回違う内容を選んでください。"
-                    )
-                },
-                {"role": "user", "content": f"{request_data.username}さんに具体的で短いアドバイスを1つ。"}
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
             ],
-            temperature=0.8
+            temperature=0.8,
         )
-        
-        advice_text = response.choices[0].message.content
-        # 生成された内容をログに記録
-        logger.info(f"AI生成成功: content='{advice_text}'")
-        
+
+        advice_text = response.choices[0].message.content.strip()
+
+        logger.info(
+            f"AI生成成功: topic={topic}, content='{advice_text}'"
+        )
+
         return advice_text
 
     except Exception as e:
-        # NOTE: AI API 失敗時でもUXを落とさないため、固定文言を返す
-        logger.error(f"AI生成エラー: user={request_data.username}, error={str(e)}", exc_info=True)
-        return "通信エラーかな？でも、歯磨きは忘れずにね！🦷"
+        # NOTE: AI API失敗時もUXを落とさない
+        logger.error(
+            f"AI生成エラー: user={request_data.username}, error={str(e)}",
+            exc_info=True
+        )
+        return "通信エラーかな？でも、寝る前の歯磨きは忘れずにね！🦷"
