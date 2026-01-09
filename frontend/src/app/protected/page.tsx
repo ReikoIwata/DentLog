@@ -1,6 +1,10 @@
 "use client";
 import { useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { signOut } from "firebase/auth";
+import { auth } from "@/lib/infra/firebase";
+
 import BottomNav from "@/components/ui/BottomNav";
 import ReminderCard from "@/components/ui/ReminderCard";
 import { getAiAdvice } from "@/lib/api/llm";
@@ -23,6 +27,14 @@ const TOOTH_IMAGES = [
 ];
 
 export default function HomePage() {
+  const router = useRouter();
+
+  // 🔐 ログアウト処理（UI側）
+  const handleLogout = async () => {
+    await signOut(auth);
+    router.replace("/auth/login");
+  };
+
   const { events, isLoading: isEventsLoading } = useCalendarEvents();
   const { message: reminderMessage, isLoading: isReminderLoading } =
     useNextCheckupReminder(events);
@@ -37,7 +49,6 @@ export default function HomePage() {
   // ✅ 表示中の歯ちゃん画像
   const [characterImage, setCharacterImage] = useState(TOOTH_IMAGES[0]);
 
-  // 同じ画像を連続で出さない
   const pickRandomImage = (current: string) => {
     const candidates = TOOTH_IMAGES.filter((img) => img !== current);
     return candidates[Math.floor(Math.random() * candidates.length)];
@@ -50,7 +61,6 @@ export default function HomePage() {
     setShowMessage(true);
     setMessage("歯ちゃんが考え中…🦷💭");
 
-    // ✅ クリック時に画像変更
     setCharacterImage((prev) => pickRandomImage(prev));
 
     setIsAnimating(true);
@@ -59,7 +69,7 @@ export default function HomePage() {
     try {
       const res = await getAiAdvice();
       setMessage(res.data.message);
-    } catch (error) {
+    } catch {
       setMessage("今はちょっと考え中みたい…🦷");
     } finally {
       setLoading(false);
@@ -69,13 +79,23 @@ export default function HomePage() {
   return (
     <main
       className="
-    relative h-screen w-full
-    flex flex-col items-center
-    overflow-hidden
-    bg-[url('/image/tooth_bg_sky.png')]
-    bg-cover bg-center bg-no-repeat
-  "
+        relative h-screen w-full
+        flex flex-col items-center
+        overflow-hidden
+        bg-[url('/image/tooth_bg_sky.png')]
+        bg-cover bg-center bg-no-repeat
+      "
     >
+      {/* 🔐 ホーム画面専用ログアウトボタン */}
+      <button onClick={handleLogout} className="fixed top-2 right-2 z-50 p-2">
+        <Image
+          src="/icons8-出口-50.png"
+          alt="ログアウト"
+          width={24}
+          height={24}
+        />
+      </button>
+
       {/* リマインド */}
       <section className="w-full flex justify-center mt-4 z-10">
         <div className="w-full max-w-md px-14">
@@ -91,11 +111,11 @@ export default function HomePage() {
       <section onClick={handleCharacterClick} role="button">
         <div
           className={`
-      relative w-full h-full max-h-[260px]
-      flex items-center justify-center
-      transition-transform duration-300
-      ${isAnimating ? "scale-95 -translate-y-2" : "scale-100 translate-y-0"}
-    `}
+            relative w-full h-full max-h-[260px]
+            flex items-center justify-center
+            transition-transform duration-300
+            ${isAnimating ? "scale-95 -translate-y-2" : "scale-100 translate-y-0"}
+          `}
         >
           <Image
             src={characterImage}
