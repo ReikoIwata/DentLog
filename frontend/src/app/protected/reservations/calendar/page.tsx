@@ -77,7 +77,29 @@ export default function ReservationCalendarPage() {
           </span>
         </div>
 
-        {/* 赤青丸ボタン*/}
+        
+  </header>
+
+      {/* メインエリア */}
+      <div style={{ 
+        flex: 1, 
+        display: "flex", 
+        flexDirection: "column", 
+        alignItems: "center", 
+        overflowY: "auto", 
+        paddingBottom: "2px" }}>
+        
+      {/* カレンダーとボタンをまとめる */}
+      <div style={{ 
+        marginTop:"60px",
+        display: "flex", 
+        flexDirection: "column", 
+        alignItems: "center", 
+        width: "100%" 
+      }}>
+      </div>
+
+      {/* 赤青丸ボタン*/}
         <div style={{ display: "flex", gap: "16px" }}>
           <LegendItem 
             label="治療" 
@@ -92,10 +114,6 @@ export default function ReservationCalendarPage() {
             onClick={() => {}} 
           />
         </div>
-  </header>
-
-      {/* メインエリア */}
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", overflowY: "auto", paddingBottom: "80px" }}>
         
         {/* カレンダーを正方形で固定 */}
         <div style={{ width: "95%", maxWidth: "380px", aspectRatio: "1/1", marginTop: "10px", flexShrink: 0 }}>
@@ -116,7 +134,12 @@ export default function ReservationCalendarPage() {
         </div>
 
         {/* ボタン */}
-        <div style={{ marginTop: "20px", width: "80%", maxWidth: "300px", flexShrink: 0 }}>
+        <div style={{ 
+          marginTop:"13px",
+          width: "80%", 
+          maxWidth: "300px",
+          flexShrink: 0
+           }}>
           <CommonButton label="家族のアカウントを追加" href="/protected/premium" />
         </div>
       </div>
