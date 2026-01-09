@@ -9,6 +9,10 @@ import BigCalendar from "@/components/calendar/BigCalendar";
 import { CalendarEvent, RbcEvent } from "@/lib/calendar/types";
 import { isValidSelectionDate } from "@/lib/calendar/validation";
 
+const LIGHT_GREEN_BG = "#F0F9F7";
+const LIGHT_GREEN = "#7DD3C0";
+
+
 export default function ReservationCalendarPage() {
   const router = useRouter();
   const [currentDate, setCurrentDate] = useState(new Date(2026, 0, 1));
@@ -91,7 +95,7 @@ export default function ReservationCalendarPage() {
         
       {/* カレンダーとボタンをまとめる */}
       <div style={{ 
-        marginTop:"15px",
+        marginTop:"5px",
         display: "flex", 
         flexDirection: "column", 
         alignItems: "center", 
@@ -100,7 +104,7 @@ export default function ReservationCalendarPage() {
       </div>
 
       {/*治療歯ちゃんの場所の指定*/}
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "5px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "2px" }}>
             {/* 左側：治療歯ちゃん */}
             <img src="/image/chiryo.png" alt="治療キャラ" style={{ width: "70px", height: "auto" }} />
 
@@ -123,6 +127,17 @@ export default function ReservationCalendarPage() {
             {/* 右側：健診歯ちゃん */}
             <img src="/image/kensin.png" alt="健診キャラ" style={{ width: "80px", height: "auto" }} />
             </div>
+
+            {/*カレンダー登録の説明*/}
+          <div style={{ 
+            fontSize: "14px", 
+            color: "#444", 
+            fontWeight: "bold", 
+            marginBottom: "0.3px",
+            textAlign: "center" 
+          }}>
+            次の予定を日付から登録できるよ
+          </div>
         
         {/* カレンダーを正方形で固定 */}
         <div style={{ width: "95%", maxWidth: "380px", aspectRatio: "1/1", marginTop: "10px", flexShrink: 0 }}>
@@ -144,7 +159,7 @@ export default function ReservationCalendarPage() {
 
         {/* ボタン */}
         <div style={{ 
-          marginTop:"13px",
+          marginTop:"7px",
           width: "80%", 
           maxWidth: "300px",
           flexShrink: 0
