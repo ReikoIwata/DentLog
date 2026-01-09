@@ -91,13 +91,18 @@ export default function ReservationCalendarPage() {
         
       {/* カレンダーとボタンをまとめる */}
       <div style={{ 
-        marginTop:"60px",
+        marginTop:"15px",
         display: "flex", 
         flexDirection: "column", 
         alignItems: "center", 
         width: "100%" 
       }}>
       </div>
+
+      {/*治療歯ちゃんの場所の指定*/}
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "5px" }}>
+            {/* 左側：治療歯ちゃん */}
+            <img src="/image/chiryo.png" alt="治療キャラ" style={{ width: "70px", height: "auto" }} />
 
       {/* 赤青丸ボタン*/}
         <div style={{ display: "flex", gap: "16px" }}>
@@ -114,6 +119,10 @@ export default function ReservationCalendarPage() {
             onClick={() => {}} 
           />
         </div>
+
+            {/* 右側：健診歯ちゃん */}
+            <img src="/image/kensin.png" alt="健診キャラ" style={{ width: "80px", height: "auto" }} />
+            </div>
         
         {/* カレンダーを正方形で固定 */}
         <div style={{ width: "95%", maxWidth: "380px", aspectRatio: "1/1", marginTop: "10px", flexShrink: 0 }}>
