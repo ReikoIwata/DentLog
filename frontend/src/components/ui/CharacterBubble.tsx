@@ -22,9 +22,9 @@ export default function CharacterBubble({
     >
       <div
         className="
-          bg-yellow-100
-          border border-yellow-400
-          text-yellow-900
+          bg-white
+          border border-blue-300
+          text-gray-800
           p-5
           rounded-xl
           shadow-md
@@ -34,7 +34,7 @@ export default function CharacterBubble({
         "
       >
         {/* 吹き出しのツノ */}
-        <div className="absolute -top-2 left-6 w-4 h-4 bg-yellow-100 border-l border-t border-yellow-400 rotate-45" />
+        <div className="absolute -top-2 left-6 w-4 h-4 bg-white border-l border-t border-blue-300 rotate-45" />
 
         <div className="flex items-center space-x-2">
           <div className="relative w-6 h-6 flex-shrink-0">
@@ -45,7 +45,7 @@ export default function CharacterBubble({
               className="object-contain"
             />
           </div>
-          <h3 className="font-bold text-yellow-800 text-xs tracking-widest uppercase">
+          <h3 className="font-bold text-blue-500 text-xs tracking-widest uppercase">
             {title}
           </h3>
         </div>
