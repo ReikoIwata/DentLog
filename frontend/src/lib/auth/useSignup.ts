@@ -24,7 +24,8 @@ export function useSignup() {
 
     try {
       await signup({ name, email, password });
-      router.push("/protected");
+      // 🔽 ここを変更
+      router.push("/auth/signup/complete");
     } catch (err) {
       setError(mapAuthError(err));
     }
