@@ -30,14 +30,31 @@ export default function ReservationTimePage() {
   const handleSubmit = async () => {
     if (!eventType) { setErrorMessage("治療か健診を選択してください"); return; }
     if (!title.trim()) { setErrorMessage("病院名を入力してください"); return; }
+
+    // 過去時刻チェック
+    const selectedDateTime = new Date(`${date}T${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}:00`);
+    const now = new Date();
+
+    if (selectedDateTime < now) {
+      setErrorMessage("過去の時間は予約できません");
+      return;
+    }
+
     setIsSubmitting(true);
+    // エラーメッセージを一旦クリア
+    setErrorMessage(""); 
     const eventDateTime = `${date}T${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}:00+09:00`;
+    
     try {
       await createCalendarEvent({ type: eventType as any, title, date: eventDateTime });
       setIsSuccess(true);
+      // 登録成功時にメッセージを完全に消去
+      setErrorMessage(""); 
     } catch (e) {
       setErrorMessage("登録に失敗しました");
-    } finally { setIsSubmitting(false); }
+    } finally { 
+      setIsSubmitting(false); 
+    }
   };
 
   // 時刻▲▼ボタンのサイズ
