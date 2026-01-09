@@ -6,8 +6,7 @@ import { useSearchParams } from "next/navigation";
 import CommonButton from "@/components/ui/CommonButton";
 import BottomNav from "@/components/ui/BottomNav";
 import CommonInput from "@/components/ui/CommonInput";
-import SectionLabel from "@/components/ui/SectionLabel"; // 追加
-import { auth } from "@/lib/infra/firebase";
+import SectionLabel from "@/components/calendar/SectionLabel"; 
 
 const CHARACTER_NORMAL = "/tooth_whichi.png";
 const CHARACTER_SUCCESS = "/tooth_success.png";
@@ -26,18 +25,36 @@ export default function ReservationTimePage() {
 
   if (!date) return <p>日付が取得できませんでした</p>;
   const [year, month, day] = date.split("-");
+  const dayOfWeek = new Date(date).toLocaleDateString("ja-JP", { weekday: "short" });
 
   const handleSubmit = async () => {
     if (!eventType) { setErrorMessage("治療か健診を選択してください"); return; }
     if (!title.trim()) { setErrorMessage("病院名を入力してください"); return; }
+
+    // 過去時刻チェック
+    const selectedDateTime = new Date(`${date}T${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}:00`);
+    const now = new Date();
+
+    if (selectedDateTime < now) {
+      setErrorMessage("過去の時間は予約できません");
+      return;
+    }
+
     setIsSubmitting(true);
+    // エラーメッセージを一旦クリア
+    setErrorMessage(""); 
     const eventDateTime = `${date}T${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}:00+09:00`;
+    
     try {
       await createCalendarEvent({ type: eventType as any, title, date: eventDateTime });
       setIsSuccess(true);
+      // 登録成功時にメッセージを完全に消去
+      setErrorMessage(""); 
     } catch (e) {
       setErrorMessage("登録に失敗しました");
-    } finally { setIsSubmitting(false); }
+    } finally { 
+      setIsSubmitting(false); 
+    }
   };
 
   // 時刻▲▼ボタンのサイズ
@@ -68,26 +85,60 @@ export default function ReservationTimePage() {
         <img
           src={isSuccess ? CHARACTER_SUCCESS : CHARACTER_NORMAL}
           alt="歯のキャラクター"
-          style={{ width: 130, marginBottom: "-10px" }}
+          style={{ width: 120, marginBottom: "-10px" }}
         />
-        {/* テキストサイズ*/}
-        <h1 style={{ textAlign: "center", fontSize: "1rem", margin: "10px 0" }}>
-          {!isSuccess ? "治療か健診を選んで時間を登録してね🦷" : "登録しました🦷"}
-        </h1>
+        
+       {/* メッセージエリア */}
+        {!isSuccess ? (
+          <h1 style={{ textAlign: "center", fontSize: "1rem", margin: "10px 0" }}>
+            治療か健診を選んで時間を登録してね🦷
+          </h1>
+        ) : (
+
+          /* 登録完了時のメッセージ */
+          <h1
+            style={{
+              textAlign: "center",
+              fontSize: "1.3rem",
+              margin: "10px 0",
+              color: "#2f9e44",
+              lineHeight: "1.2",
+              padding: "0 20px",
+            }}
+          >
+            <div>
+            {Number(month)}月{Number(day)}日({dayOfWeek})
+            <div>{hour}時{minute}分から</div>
+            「{title}」での
+            <br />
+            {eventType}の予定を登録しました🦷</div>
+          </h1>
+        )}
       </div>
+
+      <div
+        style={{
+          flex: 1,
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-around",
+        }}
+      ></div>
 
       {/* 各セクションをflex-1で均等に配置することで、要素間の真ん中配置を実現 */}
       <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-around" }}>
         
         {/* 日付ラベル*/}
+        {!isSuccess && (
        <div style={{ 
           textAlign: "center", 
           fontSize: "1.2rem", // 1remから20%アップ
           fontWeight: "bold",
           color: "#333" 
         }}>
-          {Number(month)}月{Number(day)}日の予定
+          {Number(month)}月{Number(day)}日({dayOfWeek})の予定
         </div>
+        )}
 
         {/* 治療・健診ボタン*/}
         {!isSuccess && (
@@ -100,7 +151,7 @@ export default function ReservationTimePage() {
         {/* 時刻表示 */}
         {!isSuccess && (
           <section style={{ textAlign: "center" }}>
-            <p style={{ fontSize: "1rem", color: "#666" }}>時間</p>
+            {/* <p style={{ fontSize: "1rem", color: "#666" }}>時間</p> */}
             <div style={{ fontSize: "2.2rem", fontWeight: "bold" }}>
               {String(hour).padStart(2, "0")}:{String(minute).padStart(2, "0")}
             </div>
