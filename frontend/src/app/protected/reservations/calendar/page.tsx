@@ -77,18 +77,22 @@ export default function ReservationCalendarPage() {
           </span>
         </div>
 
-        {/* ①の赤青丸ボタンを復活 */}
+        {/* 赤青丸ボタン*/}
         <div style={{ display: "flex", gap: "16px" }}>
           <LegendItem 
-            label="治療" color="#ff6b6b" active={selectedType === "治療"} 
-            onClick={() => setSelectedType(selectedType === "治療" ? null : "治療")} 
+            label="治療" 
+            color="#ff6b6b" 
+            active={true} 
+            onClick={() => {}} 
           />
           <LegendItem 
-            label="健診" color="#4dabf7" active={selectedType === "健診"} 
-            onClick={() => setSelectedType(selectedType === "健診" ? null : "健診")} 
+            label="健診" 
+            color="#4dabf7" 
+            active={true} 
+            onClick={() => {}} 
           />
         </div>
-      </header>
+  </header>
 
       {/* メインエリア */}
       <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", overflowY: "auto", paddingBottom: "80px" }}>
@@ -122,7 +126,7 @@ export default function ReservationCalendarPage() {
   );
 }
 
-// ①からコピーしたスタイル
+
 const navBtnStyle = {
   padding: "4px 8px",
   borderRadius: "4px",
@@ -132,7 +136,7 @@ const navBtnStyle = {
   fontWeight: "bold" as const
 };
 
-// ①からコピーした丸ボタンコンポーネント
+// 丸ボタンコンポーネント
 function LegendItem({ label, color, active, onClick }: any) {
   return (
     <div onClick={onClick} style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
