@@ -5,7 +5,7 @@ from app.db.base import Base
 class FamilyMember(Base):
     __tablename__ = "family_members"
 
-    id = Column(BigInteger, primary_key=True, index=True)
+    id = Column(BigInteger, primary_key=True, index=True, autoincrement=True)
     owner_user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     name = Column(String, nullable=False)
     relation_type = Column(String, nullable=False) # 続柄カラム

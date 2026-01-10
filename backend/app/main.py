@@ -15,6 +15,7 @@ from app.api.routes import auth as auth_router
 from app.api.routes import calendar_event
 from app.api.routes import examinations
 from app.api.routes import payment
+from app.api.routes import family
 
 # 1. ログ設定
 setup_logging()
@@ -52,7 +53,7 @@ app.add_middleware(
 app.include_router(auth_router.router, prefix="/auth", tags=["auth"])
 app.include_router(advice_router.router, prefix="/advice", tags=["advice"])
 app.include_router(calendar_event.router)
-
+app.include_router(family.router, prefix="/family", tags=["family"])
 app.include_router(examinations.router, prefix="/examinations", tags=["examinations"])
 app.include_router(payment.router, prefix="/payment", tags=["payment"])
 
