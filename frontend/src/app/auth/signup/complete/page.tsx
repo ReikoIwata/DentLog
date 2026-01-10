@@ -2,8 +2,13 @@
 
 "use client";
 import CommonButton from "@/components/ui/CommonButton";
+import { useEffect } from "react";
 
 export default function SignupCompletePage() {
+  useEffect(() => {
+    // 新規登録ユーザーにはトップ画面ガイドを再表示する
+    localStorage.removeItem("hasSeenToothGuide");
+  }, []);
   return (
     <main className="flex-1 w-full flex flex-col items-center justify-center px-8 text-center">
       <div className="mb-6 animate-bounce">
