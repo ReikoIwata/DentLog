@@ -24,7 +24,7 @@ export default function AuthLayout({
       </div>
 
       {/* 下 */}
-      <main className="flex-1 flex flex-col items-center px-6 pt-6">
+      <main className="flex-1 flex flex-col items-center px-6 pt-2">
         <div className="w-full max-w-md">{children}</div>
       </main>
     </div>
