@@ -108,9 +108,12 @@ export default function ReservationTimePage() {
           >
             <div>
             {Number(month)}月{Number(day)}日({dayOfWeek})
-            <div>{hour}時{minute}分から</div>
+            {String(hour).padStart(2, '0')}時{String(minute).padStart(2, '0')}分から
+            </div>
+            <div>
             「{title}」での
-            <br />
+            </div>
+            <div>
             {eventType}の予定を登録しました🦷</div>
           </h1>
         )}
