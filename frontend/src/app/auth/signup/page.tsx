@@ -22,7 +22,7 @@ export default function SignupPage() {
   return (
     /* ログイン画面と共通のレイアウト設定 */
     <main className="flex-1 w-full flex flex-col items-center justify-center px-8 space-y-4">
-      <h1 className="text-xl font-bold text-gray-700 mb-2">新規会員登録</h1>
+      <h1 className="text-xl font-bold text-gray-600 mb-2">新規会員登録</h1>
 
       {/* 入力フォームエリア */}
       <div className="w-full max-w-xs space-y-4">
@@ -50,12 +50,12 @@ export default function SignupPage() {
       {error && <p className={authErrorTextClass}>{error}</p>}
 
       {/* ボタンエリア：親divでサイズを制限 */}
-      <div className="w-full max-w-[300px] pt-4 space-y-6">
+      <div className="w-full max-w-[300px] pt-1 space-y-6">
         <CommonButton label="登録" onClick={handleSignup} />
 
         <Link
           href="/auth/login"
-          className="block text-center text-[#66C2B2] text-lg font-bold hover:underline"
+          className="block text-center text-[#66C2B2] text-lg font-bold hover:underline -mt-2"
         >
           ログイン画面へ戻る
         </Link>
