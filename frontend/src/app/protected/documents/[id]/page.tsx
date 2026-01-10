@@ -153,7 +153,8 @@ export default function DocumentDetailPage() {
           value={memo}
           onChange={(e) => setMemo(e.target.value)}
           rows={3}
-          placeholder="ここにメモを入力してください"
+          placeholder={`歯医者さんから言われたことをメモしよう
+        例：歯石は半年後に除去`}
           style={{
             width: "90%",
             maxWidth: "600px",

@@ -9,6 +9,10 @@ import BigCalendar from "@/components/calendar/BigCalendar";
 import { CalendarEvent, RbcEvent } from "@/lib/calendar/types";
 import { isValidSelectionDate } from "@/lib/calendar/validation";
 
+const LIGHT_GREEN_BG = "#F0F9F7";
+const LIGHT_GREEN = "#7DD3C0";
+
+
 export default function ReservationCalendarPage() {
   const router = useRouter();
   const [currentDate, setCurrentDate] = useState(new Date(2026, 0, 1));
@@ -77,21 +81,63 @@ export default function ReservationCalendarPage() {
           </span>
         </div>
 
-        {/* ①の赤青丸ボタンを復活 */}
-        <div style={{ display: "flex", gap: "16px" }}>
-          <LegendItem 
-            label="治療" color="#ff6b6b" active={selectedType === "治療"} 
-            onClick={() => setSelectedType(selectedType === "治療" ? null : "治療")} 
-          />
-          <LegendItem 
-            label="健診" color="#4dabf7" active={selectedType === "健診"} 
-            onClick={() => setSelectedType(selectedType === "健診" ? null : "健診")} 
-          />
-        </div>
-      </header>
+        
+  </header>
 
       {/* メインエリア */}
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", overflowY: "auto", paddingBottom: "80px" }}>
+      <div style={{ 
+        flex: 1, 
+        display: "flex", 
+        flexDirection: "column", 
+        alignItems: "center", 
+        overflowY: "auto", 
+        paddingBottom: "2px" }}>
+        
+      {/* カレンダーとボタンをまとめる */}
+      <div style={{ 
+        marginTop:"5px",
+        display: "flex", 
+        flexDirection: "column", 
+        alignItems: "center", 
+        width: "100%" 
+      }}>
+      </div>
+
+      {/*治療歯ちゃんの場所の指定*/}
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "2px" }}>
+            {/* 左側：治療歯ちゃん */}
+            <img src="/image/chiryo.png" alt="治療キャラ" style={{ width: "70px", height: "auto" }} />
+
+      {/* 赤青丸ボタン*/}
+        <div style={{ display: "flex", gap: "16px" }}>
+          <LegendItem 
+            label="治療" 
+            color="#ff6b6b" 
+            active={true} 
+            onClick={() => {}} 
+          />
+          <LegendItem 
+            label="健診" 
+            color="#4dabf7" 
+            active={true} 
+            onClick={() => {}} 
+          />
+        </div>
+
+            {/* 右側：健診歯ちゃん */}
+            <img src="/image/kensin.png" alt="健診キャラ" style={{ width: "80px", height: "auto" }} />
+            </div>
+
+            {/*カレンダー登録の説明*/}
+          <div style={{ 
+            fontSize: "14px", 
+            color: "#444", 
+            fontWeight: "bold", 
+            marginBottom: "0.3px",
+            textAlign: "center" 
+          }}>
+            次の予定を日付から登録できるよ
+          </div>
         
         {/* カレンダーを正方形で固定 */}
         <div style={{ width: "95%", maxWidth: "380px", aspectRatio: "1/1", marginTop: "10px", flexShrink: 0 }}>
@@ -112,7 +158,12 @@ export default function ReservationCalendarPage() {
         </div>
 
         {/* ボタン */}
-        <div style={{ marginTop: "20px", width: "80%", maxWidth: "300px", flexShrink: 0 }}>
+        <div style={{ 
+          marginTop:"7px",
+          width: "80%", 
+          maxWidth: "300px",
+          flexShrink: 0
+           }}>
           <CommonButton label="家族のアカウントを追加" href="/protected/premium" />
         </div>
       </div>
@@ -122,7 +173,7 @@ export default function ReservationCalendarPage() {
   );
 }
 
-// ①からコピーしたスタイル
+
 const navBtnStyle = {
   padding: "4px 8px",
   borderRadius: "4px",
@@ -132,7 +183,7 @@ const navBtnStyle = {
   fontWeight: "bold" as const
 };
 
-// ①からコピーした丸ボタンコンポーネント
+// 丸ボタンコンポーネント
 function LegendItem({ label, color, active, onClick }: any) {
   return (
     <div onClick={onClick} style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
