@@ -12,17 +12,17 @@ export default function LoginPage() {
 
   const onboardingFeatureSteps = [
     {
-      title: "予防歯科\nアドバイス",
+      title: "歯ちゃんの\n助言",
       //desc: "歯ちゃんが毎日のセルフケアをサポート",
       icon: "/tooth_icon.png", // ホームのアイコン
     },
     {
-      title: "予約管理\nリマインド",
+      title: "忘れず\n通院",
       //desc: "検診の予約や記録を一目でチェック",
       icon: "/calendar_icon.png", // カレンダーのアイコン
     },
     {
-      title: "健診結果や\nメモを管理",
+      title: "お口の\nアルバム",
       //desc: "歯医者さんの結果を写真で簡単保存",
       icon: "/camera_icon.png", // 記録（カメラ）のアイコン
     },
@@ -74,6 +74,7 @@ export default function LoginPage() {
           placeholder="メールアドレス"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
+          className="text-sm p-3"
         />
 
         <CommonInput
@@ -81,6 +82,7 @@ export default function LoginPage() {
           placeholder="パスワード"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          className="text-sm p-3"
         />
 
         {/* ★ バリデーション / エラーメッセージ表示 */}
