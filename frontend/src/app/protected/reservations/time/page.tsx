@@ -35,8 +35,9 @@ export default function ReservationTimePage() {
     const selectedDateTime = new Date(`${date}T${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}:00`);
     const now = new Date();
 
+    // 過去の記録バリデート
     if (selectedDateTime < now) {
-      setErrorMessage("過去の時間は予約できません");
+      alert("過去の時間は予約できません。");
       return;
     }
 
