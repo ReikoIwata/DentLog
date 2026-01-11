@@ -1,12 +1,13 @@
 "use client";
 
 import { createCalendarEvent } from "@/lib/api/calendar";
-import { useState, useEffect } from "react";
+import { useState, } from "react";
 import { useSearchParams } from "next/navigation";
 import CommonButton from "@/components/ui/CommonButton";
 import BottomNav from "@/components/ui/BottomNav";
 import CommonInput from "@/components/ui/CommonInput";
-import SectionLabel from "@/components/calendar/SectionLabel"; 
+import SectionLabel from "@/components/calendar/SectionLabel";
+import { AlertModal } from '@/components/calendar/AlertModal';
 
 const CHARACTER_NORMAL = "/tooth_whichi.png";
 const CHARACTER_SUCCESS = "/tooth_success.png";
@@ -22,25 +23,35 @@ export default function ReservationTimePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [modalState, setModalState] = useState({isOpen: false,message: ''});
+  
+  // @ts-ignore
+  const handleOpenModal = (msg) => { setModalState({ isOpen: true, message: msg }); };
+  const handleCloseModal = () => {setModalState({ isOpen: false, message: '' });};
+
 
   if (!date) return <p>日付が取得できませんでした</p>;
   const [year, month, day] = date.split("-");
   const dayOfWeek = new Date(date).toLocaleDateString("ja-JP", { weekday: "short" });
 
   const handleSubmit = async () => {
+    // バリデーション
     if (!eventType) { setErrorMessage("治療か健診を選択してください"); return; }
     if (!title.trim()) { setErrorMessage("病院名を入力してください"); return; }
 
-    // 過去時刻チェック
-    const selectedDateTime = new Date(`${date}T${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}:00`);
-    const now = new Date();
+  //   const selectedDateTime = new Date(`${date}T${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}:00`);
+  //   const now = new Date();
+
+  // const handleSelectDateTime = (date: string, hour: number, minute: number) => {
+  //   // 過去時刻チェック
+  //   const selectedDateTime = new Date(`${date}T${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}:00`);
+  //   const now = new Date();
 
     // 過去の記録バリデート
     if (selectedDateTime < now) {
-      alert("過去の時間は予約できません。");
+      handleOpenModal("過去の時間は予約できません。");
       return;
-    }
-
+      
     setIsSubmitting(true);
     // エラーメッセージを一旦クリア
     setErrorMessage(""); 
