@@ -28,11 +28,12 @@ export default function ReservationCalendarPage() {
 
   // 誰が選択されているかを管理する箱（初期値は自分 'me'）
   const [selectedMember, setSelectedMember] = useState<string | number>("me");
-
   // 家族リストを保存するための箱
   const [familyMembers, setFamilyMembers] = useState<
     { id: number; name: string }[]
   >([]);
+  // 自分のDB上のIDを保持
+  const [myUserId, setMyUserId] = useState<string | number | null>(null);
 
   // URLのパラメータ (?success=true) を監視してトーストを出す
   useEffect(() => {
@@ -45,7 +46,6 @@ export default function ReservationCalendarPage() {
         // URLからパラメータを削除して、リロードしてもトーストが出ないようにする
         router.replace("/protected/reservations/calendar");
       }, 3000);
-
       return () => clearTimeout(timer);
     }
   }, [searchParams, router]);
@@ -56,7 +56,7 @@ export default function ReservationCalendarPage() {
       const token = await auth.currentUser?.getIdToken();
       if (!token) return;
       try {
-        // 1. 自分のステータスを確認（例として /user/me APIを想定）
+        // 1. 自分のステータスを確認
         const userRes = await fetch(
           `${process.env.NEXT_PUBLIC_API_BASE_URL}/family/me`,
           {
@@ -68,6 +68,7 @@ export default function ReservationCalendarPage() {
           // Stripeのステータスが 'active' ならプレミアムと判定
           console.log("取得したユーザーデータ:", userData);
           setIsPremium(userData.stripe_status === "active");
+          setMyUserId(userData.id);
         }
 
         // 2. 家族リストを取得（既存の処理）
@@ -124,7 +125,19 @@ export default function ReservationCalendarPage() {
   }, [currentDate]);
 
   const rbcEvents: RbcEvent[] = events
-    .filter((e) => !selectedType || e.type === selectedType)
+    .filter((e) => {
+      // 1. 誰のデータか判定
+      let isMemberMatch = false;
+
+      if (selectedMember === "me") {
+        // 「自分」選択時: イベントのuser_idが、取得した自分のID(myUserId)と一致するか
+        isMemberMatch = String(e.user_id) === String(myUserId);
+      } else {
+        // 「家族」選択時
+        isMemberMatch = String(e.user_id) === String(selectedMember);
+      }
+      return isMemberMatch;
+    })
     .map((e) => ({
       title: e.title,
       start: new Date(e.date),
@@ -139,9 +152,15 @@ export default function ReservationCalendarPage() {
       String(date.getMonth() + 1).padStart(2, "0"),
       String(date.getDate()).padStart(2, "0"),
     ].join("-");
-    router.push(`/protected/reservations/time?date=${ymd}`);
+    // 日付選択時のアクションを分岐
+    if (selectedMember === "me") {
+      // 自分の場合は予約ページへ
+      router.push(`/protected/reservations/time?date=${ymd}`);
+    } else {
+      // 家族の場合は一旦アラート（または家族予約用の処理をここに書く）
+      alert(`${ymd} は家族の予定として表示されます。`);
+    }
   };
-
   return (
     <main
       style={{
