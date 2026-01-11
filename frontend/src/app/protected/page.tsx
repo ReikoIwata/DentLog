@@ -116,11 +116,19 @@ export default function HomePage() {
       {/* キャラクター */}
       <section>
         <div
-          onClick={handleCharacterClick}
+          onClick={!loading ? handleCharacterClick : undefined}
           role="button"
-          className={`relative w-full h-full max-h-[260px] flex items-center justify-center cursor-pointer transition-transform duration-300 ${
-            isAnimating ? "scale-95 -translate-y-2" : ""
-          }`}
+          className={`
+            relative w-full h-full max-h-[260px]
+            flex items-center justify-center
+            transition-all duration-300
+            ${
+              loading
+                ? "pointer-events-none cursor-wait filter brightness-90 saturate-75"
+                : "cursor-pointer"
+            }
+            ${isAnimating ? "scale-95 -translate-y-2" : ""}
+          `}
         >
           <Image
             src={characterImage}
@@ -128,6 +136,10 @@ export default function HomePage() {
             width={350}
             height={350}
             priority
+            className={`
+              transition-opacity duration-300
+              ${loading ? "opacity-90" : "opacity-100"}
+            `}
           />
         </div>
       </section>
