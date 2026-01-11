@@ -1,93 +1,18 @@
 // //Frame15：ユーザー追加入力ページ
-// "use client";
-// import { useState } from "react";
-// import { useRouter } from "next/navigation";
-// import { auth } from "@/lib/infra/firebase";
-// import CommonButton from "@/components/ui/CommonButton";
-// import CommonInput from "@/components/ui/CommonInput"
-
-// export default function AddFamilyPage() {
-//   const [name, setName] = useState("");
-//   const [loading, setLoading] = useState(false);
-//   const router = useRouter();
-
-//   const handleSubmit = async (e: React.FormEvent) => {
-//     e.preventDefault();
-//     if (!name) return;
-
-//     setLoading(true);
-//     try {
-//       const token = await auth.currentUser?.getIdToken();
-//       const response = await fetch(
-//         `${process.env.NEXT_PUBLIC_API_BASE_URL}/family/add`,
-//         {
-//           method: "POST",
-//           headers: {
-//             "Content-Type": "application/json",
-//             Authorization: `Bearer ${token}`,
-//           },
-//           body: JSON.stringify({
-//             name: name,
-//             relation_type: "家族", // 必要に応じてセレクトボックスで変更可能に
-//           }),
-//         }
-//       );
-
-//       if (response.ok) {
-//         router.push("/protected/reservations/calendar?success=true");
-//       } else {
-//         alert("追加に失敗しました");
-//       }
-//     } catch (error) {
-//       console.error(error);
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-//   return (
-//     <main style={{ padding: "20px" }}>
-//       <h1>ユーザーを追加する</h1>
-//       <form onSubmit={handleSubmit}>
-//         <div style={{ marginBottom: "20px" }}>
-//           <label>名前</label>
-//           <input
-//             type="text"
-//             value={name}
-//             onChange={(e) => setName(e.target.value)}
-//             placeholder="ここに記入"
-//             style={{ padding: "10px", width: "200px" }}
-//           />
-//         </div>
-
-//         <button
-//           type="submit"
-//           disabled={loading}
-//           style={{
-//             padding: "10px 20px",
-//             backgroundColor: "#7DD3C0",
-//             color: "white",
-//             border: "none",
-//             borderRadius: "5px",
-//             cursor: loading ? "not-allowed" : "pointer",
-//           }}
-//         >
-//           {loading ? "送信中..." : "決定"}
-//         </button>
-//       </form>
-//     </main>
-//   );
-// }
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { auth } from "@/lib/infra/firebase";
 import CommonButton from "@/components/ui/CommonButton";
-import CommonInput from "@/components/ui/CommonInput"; // インポートパスは適宜調整してください
+import CommonInput from "@/components/ui/CommonInput";
+import Link from "next/link";
+import Image from "next/image";
 
 export default function AddFamilyPage() {
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const PREMIUM_GOLD = "#D4AF37";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -125,64 +50,54 @@ export default function AddFamilyPage() {
   };
 
   return (
-    <main
-      style={{
-        padding: "40px 20px",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        minHeight: "100dvh",
-        backgroundColor: "#fff",
-      }}
-    >
-      <h1
-        style={{
-          fontSize: "20px",
-          fontWeight: "bold",
-          marginBottom: "30px",
-          color: "#333",
-        }}
-      >
-        ユーザーを追加する
+    <main className="p-10 flex flex-col items-center min-h-[80vh] bg-transparent">
+      {/* 画像の配置部分 */}
+      <div className="-mb-5 flex justify-center">
+        <Image
+          src="/family.png" 
+          alt="家族"
+          width={220} 
+          height={220}
+          priority 
+        />
+      </div>
+
+      <h1 className="text-xl font-black mb-2 text-amber-700 tracking-wider">
+        家族を追加する
       </h1>
+      <p className="text-base text-gray-600 mb-10">
+        追加するとカレンダーで
+        <br />
+        予定を切り替えられます
+      </p>
 
       <form
         onSubmit={handleSubmit}
-        style={{
-          width: "100%",
-          maxWidth: "320px",
-          display: "flex",
-          flexDirection: "column",
-          gap: "24px",
-        }}
+        className="w-full max-w-[300px] flex flex-col gap-2"
       >
-        <div style={{ width: "100%" }}>
-          <label
-            style={{
-              display: "block",
-              fontSize: "14px",
-              fontWeight: "bold",
-              marginBottom: "8px",
-              color: "#666",
-              marginLeft: "4px",
-            }}
-          >
-            お名前
-          </label>
+        <div className="text-center w-full">
           <CommonInput
             type="text"
             placeholder="例：歯ちゃん"
             value={name}
             onChange={(e) => setName(e.target.value)}
+            className="border-amber-200 focus:border-amber-500 focus:ring-amber-500"
           />
         </div>
 
         <div style={{ marginTop: "10px" }}>
           <CommonButton
             type="submit"
-            label={loading ? "送信中..." : "決定"}
+            label={loading ? "送信中..." : "家族を追加する"}
             disabled={loading || !name}
+            customColor={PREMIUM_GOLD}
           />
+          <Link
+            href="/protected/reservations/calendar"
+            className="block text-center text-gray-500 text-sm transition-colors mt-4"
+          >
+            今は戻る
+          </Link>
         </div>
       </form>
     </main>
