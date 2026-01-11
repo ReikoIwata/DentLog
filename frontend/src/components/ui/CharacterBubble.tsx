@@ -34,7 +34,7 @@ export default function CharacterBubble({
         "
       >
         {/* 吹き出しのツノ */}
-        <div className="absolute -top-2 left-6 w-4 h-4 bg-white border-l border-t border-blue-300 rotate-45" />
+        <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white border-l border-t border-blue-300 rotate-45" />
 
         <div className="flex items-center space-x-2">
           <div className="relative w-6 h-6 flex-shrink-0">
