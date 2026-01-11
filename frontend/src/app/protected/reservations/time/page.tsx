@@ -12,6 +12,7 @@ import { AlertModal } from '@/components/calendar/AlertModal';
 const CHARACTER_NORMAL = "/tooth_whichi.png";
 const CHARACTER_SUCCESS = "/tooth_success.png";
 const LIGHT_GREEN = "#7DD3C0";
+const BACKGROUND_LIGHT_GREEN = "#E8F7F3";
 
 export default function ReservationTimePage() {
   const params = useSearchParams();
@@ -86,7 +87,8 @@ export default function ReservationTimePage() {
       flexDirection: "column", 
       height: "100dvh", 
       paddingBottom: "80px", // BottomNavのスペース
-      overflow: "hidden" 
+      overflow: "hidden",
+      backgroundColor: BACKGROUND_LIGHT_GREEN 
     }}>
 
       {/* キャラクター: サイズを少し抑えてバランス調整 */}
@@ -179,11 +181,16 @@ export default function ReservationTimePage() {
         )}
 
         {/* 医院名ラベルと入力欄*/}
-        {!isSuccess && (
-          <section style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px" }}>
-            <SectionLabel>
+        <section style={{ 
+          fontSize: "0.9rem", 
+          color: "#555", 
+          fontWeight: "bold",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center"
+          }}>
               🦷予約している歯科医院名を入力してね🦷
-            </SectionLabel>
+           
             <div style={{ width: "100%", maxWidth: 320 }}>
               <CommonInput
                 type="text"
@@ -192,9 +199,10 @@ export default function ReservationTimePage() {
                 onChange={(e) => setTitle(e.target.value)}
               />
             </div>
-          </section>
-        )}
+            </section>
       </div>
+            
+      
 
       {/* 登録ボタン */}
       {!isSuccess && (

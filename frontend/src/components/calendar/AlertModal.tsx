@@ -12,11 +12,13 @@ export const AlertModal: React.FC<AlertModalProps> = ({ isOpen, onClose, message
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center"
-    style={{ backgroundColor: 'rgba(200, 240, 230, 0.8)' }}
+    style={{ backgroundColor: 'rgba(220, 240, 230, 0.8)' }}
      >
       <div className="bg-white rounded-lg p-6 max-w-sm w-full shadow-xl">
         <div className="text-center">
-          <p className="text-lg text-gray-800 mb-6 whitespace-pre-wrap">{message}</p>
+          <p className="text-lg font-medium text-gray-700 mb-8 whitespace-pre-wrap leading-relaxed">
+            {message}
+          </p>
           <button
             onClick={onClose}
             style={{ backgroundColor: '#7DD3C0' }}
