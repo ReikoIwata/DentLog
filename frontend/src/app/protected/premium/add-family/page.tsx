@@ -33,7 +33,7 @@ export default function AddFamilyPage() {
       );
 
       if (response.ok) {
-        router.push("/protected/premium/add-family/complete");
+        router.push("/protected/reservations/calendar?success=true");
       } else {
         alert("追加に失敗しました");
       }

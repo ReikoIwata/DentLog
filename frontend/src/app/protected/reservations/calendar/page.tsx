@@ -8,6 +8,8 @@ import { useRouter } from "next/navigation";
 import BigCalendar from "@/components/calendar/BigCalendar";
 import { CalendarEvent, RbcEvent } from "@/lib/calendar/types";
 import { isValidSelectionDate } from "@/lib/calendar/validation";
+import { useSearchParams } from "next/navigation";
+import Toast from "@/components/ui/Toast";
 
 const LIGHT_GREEN_BG = "#F0F9F7";
 const LIGHT_GREEN = "#7DD3C0";
@@ -20,8 +22,9 @@ export default function ReservationCalendarPage() {
   const [selectedType, setSelectedType] = useState<"治療" | "健診" | null>(
     null
   );
-
+  const searchParams = useSearchParams();
   const [isPremium, setIsPremium] = useState(false);
+  const [showToast, setShowToast] = useState(false); // トースト表示管理
 
   // 誰が選択されているかを管理する箱（初期値は自分 'me'）
   const [selectedMember, setSelectedMember] = useState<string | number>("me");
@@ -30,6 +33,22 @@ export default function ReservationCalendarPage() {
   const [familyMembers, setFamilyMembers] = useState<
     { id: number; name: string }[]
   >([]);
+
+  // URLのパラメータ (?success=true) を監視してトーストを出す
+  useEffect(() => {
+    if (searchParams.get("success") === "true") {
+      setShowToast(true);
+
+      // 3秒後に自動で消す
+      const timer = setTimeout(() => {
+        setShowToast(false);
+        // URLからパラメータを削除して、リロードしてもトーストが出ないようにする
+        router.replace("/protected/reservations/calendar");
+      }, 3000);
+
+      return () => clearTimeout(timer);
+    }
+  }, [searchParams, router]);
 
   // ページを開いた時に家族リストをDBから持ってくる
   useEffect(() => {
@@ -131,8 +150,15 @@ export default function ReservationCalendarPage() {
         flexDirection: "column",
         backgroundColor: isPremium ? "#FFFDF0" : "#fff",
         overflow: "hidden",
+        position: "relative",
       }}
     >
+      {/* トースト表示コンポーネント */}
+      <Toast
+        message="家族を追加しました！"
+        isVisible={showToast}
+        isPremium={isPremium}
+      />
       {/* ヘッダー */}
       <header
         style={{
