@@ -39,18 +39,15 @@ export default function ReservationTimePage() {
     if (!eventType) { setErrorMessage("治療か健診を選択してください"); return; }
     if (!title.trim()) { setErrorMessage("病院名を入力してください"); return; }
 
-  //   const selectedDateTime = new Date(`${date}T${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}:00`);
-  //   const now = new Date();
-
-  // const handleSelectDateTime = (date: string, hour: number, minute: number) => {
-  //   // 過去時刻チェック
-  //   const selectedDateTime = new Date(`${date}T${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}:00`);
-  //   const now = new Date();
+    // 過去時刻チェック
+    const selectedDateTime = new Date(`${date}T${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}:00`);
+    const now = new Date();
 
     // 過去の記録バリデート
     if (selectedDateTime < now) {
       handleOpenModal("過去の時間は予約できません。");
       return;
+    }
       
     setIsSubmitting(true);
     // エラーメッセージを一旦クリア
@@ -215,6 +212,13 @@ export default function ReservationTimePage() {
       {errorMessage && <p style={{ color: "#e03131", textAlign: "center", fontSize: "0.7rem" }}>{errorMessage}</p>}
       
       <BottomNav />
+
+      {/* アラートモーダル */}
+      <AlertModal 
+        isOpen={modalState.isOpen} 
+        onClose={handleCloseModal} 
+        message={modalState.message} 
+      />
     </main>
   );
 }
