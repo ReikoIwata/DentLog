@@ -156,9 +156,6 @@ export default function ReservationCalendarPage() {
     if (selectedMember === "me") {
       // 自分の場合は予約ページへ
       router.push(`/protected/reservations/time?date=${ymd}`);
-    } else {
-      // 家族の場合は一旦アラート（または家族予約用の処理をここに書く）
-      alert(`${ymd} は家族の予定として表示されます。`);
     }
   };
   return (
@@ -226,12 +223,12 @@ export default function ReservationCalendarPage() {
             paddingBottom: "2px",
           }}
         >
-          {/* 固定の「自分」 */}
+          {/* 固定の「自分」TODO：DBの修正が必要 */}
           <div
             style={familyChipStyle(selectedMember === "me", isPremium)}
             onClick={() => setSelectedMember("me")}
           >
-            自分
+            あや
           </div>
           {/* 家族リストを表示 */}
           {familyMembers.map((member) => (
@@ -364,14 +361,15 @@ export default function ReservationCalendarPage() {
         <div
           style={{
             marginTop: "7px",
-            width: "80%",
-            maxWidth: "300px",
+            width: "fit-content",
+            maxWidth: "200px",
             flexShrink: 0,
           }}
         >
           <CommonButton
-            label="家族のアカウントを追加"
+            label="家族の予定を管理する"
             href="/protected/premium"
+            customColor={PREMIUM_GOLD}
           />
         </div>
       </div>
