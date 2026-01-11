@@ -1,16 +1,18 @@
 "use client";
 
 import { createCalendarEvent } from "@/lib/api/calendar";
-import { useState, useEffect } from "react";
+import { useState, } from "react";
 import { useSearchParams } from "next/navigation";
 import CommonButton from "@/components/ui/CommonButton";
 import BottomNav from "@/components/ui/BottomNav";
 import CommonInput from "@/components/ui/CommonInput";
-import SectionLabel from "@/components/calendar/SectionLabel"; 
+import SectionLabel from "@/components/calendar/SectionLabel";
+import { AlertModal } from '@/components/calendar/AlertModal';
 
 const CHARACTER_NORMAL = "/tooth_whichi.png";
 const CHARACTER_SUCCESS = "/tooth_success.png";
 const LIGHT_GREEN = "#7DD3C0";
+const BACKGROUND_LIGHT_GREEN = "#E8F7F3";
 
 export default function ReservationTimePage() {
   const params = useSearchParams();
@@ -22,12 +24,19 @@ export default function ReservationTimePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [modalState, setModalState] = useState({isOpen: false,message: ''});
+  
+  // @ts-ignore
+  const handleOpenModal = (msg) => { setModalState({ isOpen: true, message: msg }); };
+  const handleCloseModal = () => {setModalState({ isOpen: false, message: '' });};
+
 
   if (!date) return <p>日付が取得できませんでした</p>;
   const [year, month, day] = date.split("-");
   const dayOfWeek = new Date(date).toLocaleDateString("ja-JP", { weekday: "short" });
 
   const handleSubmit = async () => {
+    // バリデーション
     if (!eventType) { setErrorMessage("治療か健診を選択してください"); return; }
     if (!title.trim()) { setErrorMessage("病院名を入力してください"); return; }
 
@@ -35,11 +44,12 @@ export default function ReservationTimePage() {
     const selectedDateTime = new Date(`${date}T${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}:00`);
     const now = new Date();
 
+    // 過去の記録バリデート
     if (selectedDateTime < now) {
-      setErrorMessage("過去の時間は予約できません");
+      handleOpenModal("過去の時間は予約できません。");
       return;
     }
-
+      
     setIsSubmitting(true);
     // エラーメッセージを一旦クリア
     setErrorMessage(""); 
@@ -77,7 +87,8 @@ export default function ReservationTimePage() {
       flexDirection: "column", 
       height: "100dvh", 
       paddingBottom: "80px", // BottomNavのスペース
-      overflow: "hidden" 
+      overflow: "hidden",
+      backgroundColor: BACKGROUND_LIGHT_GREEN 
     }}>
 
       {/* キャラクター: サイズを少し抑えてバランス調整 */}
@@ -108,9 +119,12 @@ export default function ReservationTimePage() {
           >
             <div>
             {Number(month)}月{Number(day)}日({dayOfWeek})
-            <div>{hour}時{minute}分から</div>
+            {String(hour).padStart(2, '0')}時{String(minute).padStart(2, '0')}分から
+            </div>
+            <div>
             「{title}」での
-            <br />
+            </div>
+            <div>
             {eventType}の予定を登録しました🦷</div>
           </h1>
         )}
@@ -167,11 +181,16 @@ export default function ReservationTimePage() {
         )}
 
         {/* 医院名ラベルと入力欄*/}
-        {!isSuccess && (
-          <section style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px" }}>
-            <SectionLabel>
+        <section style={{ 
+          fontSize: "0.9rem", 
+          color: "#555", 
+          fontWeight: "bold",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center"
+          }}>
               🦷予約している歯科医院名を入力してね🦷
-            </SectionLabel>
+           
             <div style={{ width: "100%", maxWidth: 320 }}>
               <CommonInput
                 type="text"
@@ -180,9 +199,10 @@ export default function ReservationTimePage() {
                 onChange={(e) => setTitle(e.target.value)}
               />
             </div>
-          </section>
-        )}
+            </section>
       </div>
+            
+      
 
       {/* 登録ボタン */}
       {!isSuccess && (
@@ -200,6 +220,13 @@ export default function ReservationTimePage() {
       {errorMessage && <p style={{ color: "#e03131", textAlign: "center", fontSize: "0.7rem" }}>{errorMessage}</p>}
       
       <BottomNav />
+
+      {/* アラートモーダル */}
+      <AlertModal 
+        isOpen={modalState.isOpen} 
+        onClose={handleCloseModal} 
+        message={modalState.message} 
+      />
     </main>
   );
 }
