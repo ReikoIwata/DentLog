@@ -2,6 +2,7 @@
 "use client";
 import CommonButton from "@/components/ui/CommonButton";
 import Image from "next/image";
+import Link from "next/link";
 
 export default function PremiumSuccessPage() {
   return (
@@ -32,17 +33,19 @@ export default function PremiumSuccessPage() {
         </section>
       </div>
 
-      <div className="w-full max-w-[240px] mx-auto flex flex-col gap-4">
+      <div className="w-full max-w-[200px] mx-auto flex flex-col gap-4">
         <CommonButton
-          label="家族ユーザーを追加する"
+          label="家族を追加する"
           href="/protected/premium/add-family"
+          customColor="#D4AF37"
           className="!bg-amber-500 hover:!bg-amber-600 !text-sm !py-3 shadow-lg !rounded-[30px]"
         />
-        <CommonButton
-          label="ホームに戻る"
+        <Link
           href="/protected/reservations/calendar"
           className="!bg-transparent !text-gray-600 !text-base"
-        />
+        >
+          カレンダーに戻る
+        </Link>
       </div>
     </main>
   );

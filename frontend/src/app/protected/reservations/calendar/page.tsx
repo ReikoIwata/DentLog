@@ -8,6 +8,8 @@ import { useRouter } from "next/navigation";
 import BigCalendar from "@/components/calendar/BigCalendar";
 import { CalendarEvent, RbcEvent } from "@/lib/calendar/types";
 import { isValidSelectionDate } from "@/lib/calendar/validation";
+import { useSearchParams } from "next/navigation";
+import Toast from "@/components/ui/Toast";
 
 const LIGHT_GREEN_BG = "#F0F9F7";
 const LIGHT_GREEN = "#7DD3C0";
@@ -20,16 +22,33 @@ export default function ReservationCalendarPage() {
   const [selectedType, setSelectedType] = useState<"治療" | "健診" | null>(
     null
   );
-
+  const searchParams = useSearchParams();
   const [isPremium, setIsPremium] = useState(false);
+  const [showToast, setShowToast] = useState(false); // トースト表示管理
 
   // 誰が選択されているかを管理する箱（初期値は自分 'me'）
   const [selectedMember, setSelectedMember] = useState<string | number>("me");
-
   // 家族リストを保存するための箱
   const [familyMembers, setFamilyMembers] = useState<
     { id: number; name: string }[]
   >([]);
+  // 自分のDB上のIDを保持
+  const [myUserId, setMyUserId] = useState<string | number | null>(null);
+
+  // URLのパラメータ (?success=true) を監視してトーストを出す
+  useEffect(() => {
+    if (searchParams.get("success") === "true") {
+      setShowToast(true);
+
+      // 3秒後に自動で消す
+      const timer = setTimeout(() => {
+        setShowToast(false);
+        // URLからパラメータを削除して、リロードしてもトーストが出ないようにする
+        router.replace("/protected/reservations/calendar");
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [searchParams, router]);
 
   // ページを開いた時に家族リストをDBから持ってくる
   useEffect(() => {
@@ -37,7 +56,7 @@ export default function ReservationCalendarPage() {
       const token = await auth.currentUser?.getIdToken();
       if (!token) return;
       try {
-        // 1. 自分のステータスを確認（例として /user/me APIを想定）
+        // 1. 自分のステータスを確認
         const userRes = await fetch(
           `${process.env.NEXT_PUBLIC_API_BASE_URL}/family/me`,
           {
@@ -49,6 +68,7 @@ export default function ReservationCalendarPage() {
           // Stripeのステータスが 'active' ならプレミアムと判定
           console.log("取得したユーザーデータ:", userData);
           setIsPremium(userData.stripe_status === "active");
+          setMyUserId(userData.id);
         }
 
         // 2. 家族リストを取得（既存の処理）
@@ -105,7 +125,19 @@ export default function ReservationCalendarPage() {
   }, [currentDate]);
 
   const rbcEvents: RbcEvent[] = events
-    .filter((e) => !selectedType || e.type === selectedType)
+    .filter((e) => {
+      // 1. 誰のデータか判定
+      let isMemberMatch = false;
+
+      if (selectedMember === "me") {
+        // 「自分」選択時: イベントのuser_idが、取得した自分のID(myUserId)と一致するか
+        isMemberMatch = String(e.user_id) === String(myUserId);
+      } else {
+        // 「家族」選択時
+        isMemberMatch = String(e.user_id) === String(selectedMember);
+      }
+      return isMemberMatch;
+    })
     .map((e) => ({
       title: e.title,
       start: new Date(e.date),
@@ -120,9 +152,12 @@ export default function ReservationCalendarPage() {
       String(date.getMonth() + 1).padStart(2, "0"),
       String(date.getDate()).padStart(2, "0"),
     ].join("-");
-    router.push(`/protected/reservations/time?date=${ymd}`);
+    // 日付選択時のアクションを分岐
+    if (selectedMember === "me") {
+      // 自分の場合は予約ページへ
+      router.push(`/protected/reservations/time?date=${ymd}`);
+    }
   };
-
   return (
     <main
       style={{
@@ -131,8 +166,15 @@ export default function ReservationCalendarPage() {
         flexDirection: "column",
         backgroundColor: isPremium ? "#FFFDF0" : "#fff",
         overflow: "hidden",
+        position: "relative",
       }}
     >
+      {/* トースト表示コンポーネント */}
+      <Toast
+        message="家族を追加しました！"
+        isVisible={showToast}
+        isPremium={isPremium}
+      />
       {/* ヘッダー */}
       <header
         style={{
@@ -181,12 +223,12 @@ export default function ReservationCalendarPage() {
             paddingBottom: "2px",
           }}
         >
-          {/* 固定の「自分」 */}
+          {/* 固定の「自分」TODO：DBの修正が必要 */}
           <div
             style={familyChipStyle(selectedMember === "me", isPremium)}
             onClick={() => setSelectedMember("me")}
           >
-            自分
+            あや
           </div>
           {/* 家族リストを表示 */}
           {familyMembers.map((member) => (
@@ -319,14 +361,15 @@ export default function ReservationCalendarPage() {
         <div
           style={{
             marginTop: "7px",
-            width: "80%",
-            maxWidth: "300px",
+            width: "fit-content",
+            maxWidth: "200px",
             flexShrink: 0,
           }}
         >
           <CommonButton
-            label="家族のアカウントを追加"
+            label="家族の予定を管理する"
             href="/protected/premium"
+            customColor={PREMIUM_GOLD}
           />
         </div>
       </div>
