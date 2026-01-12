@@ -145,19 +145,36 @@ export default function ReservationCalendarPage() {
       resource: e,
     }));
 
-  const handleSelectDate = (date: Date) => {
-    if (!isValidSelectionDate(date)) return;
-    const ymd = [
-      date.getFullYear(),
-      String(date.getMonth() + 1).padStart(2, "0"),
-      String(date.getDate()).padStart(2, "0"),
-    ].join("-");
-    // 日付選択時のアクションを分岐
-    if (selectedMember === "me") {
-      // 自分の場合は予約ページへ
+  // calendar/page.tsx 内
+const handleSelectDate = (date: Date) => {
+  if (!isValidSelectionDate(date)) return;
+
+  const ymd = [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0"),
+  ].join("-");
+
+  // デバッグ用：クリックした日付と現在の全イベントを表示
+  console.log("クリックした日付:", ymd);
+  console.log("取得済みイベント一覧:", events);
+
+  const existingEvent = events.find((e) => {
+    // APIのdateが "2026-01-23T10:00:00Z" のような場合を考慮
+    const eventYmd = e.date.split('T')[0]; 
+    return String(e.user_id) === String(myUserId) && eventYmd === ymd;
+  });
+
+  if (selectedMember === "me") {
+    if (existingEvent) {
+      // 予約あり：詳細へ
+      router.push(`/protected/reservations/detail?id=${existingEvent.id}&date=${ymd}`);
+    } else {
+      // 予約なし：登録画面へ
       router.push(`/protected/reservations/time?date=${ymd}`);
     }
-  };
+  }
+};
   return (
     <main
       style={{
