@@ -109,17 +109,17 @@ const styles: { [key: string]: React.CSSProperties } = {
   // 画面全体を制御する外枠
   outerWrapper: {
     backgroundColor: '#e0f2f1',
-    height: '100dvh', // 画面の高さに固定
+    height: '90dvh', 
     display: 'flex',
     flexDirection: 'column',
     overflow: 'hidden',
     position: 'relative'
   },
   container: {
-    flex: 1, // フッター以外のスペースをすべて使う
-    width: '100%',
+    flex: 1, // 
+    width: '85%',
     maxWidth: '375px',
-    margin: '20px auto', // 中央寄せ
+    margin: '35px auto', // 中央寄せ
     backgroundColor: '#fff',
     borderRadius: '30px',
     padding: '20px',
@@ -143,7 +143,7 @@ const styles: { [key: string]: React.CSSProperties } = {
     flex: 1,
     display: 'flex',
     flexDirection: 'column',
-    overflowY: 'auto' // 内容が多い場合に内部でスクロール
+    overflowY: 'auto' 
   },
   infoWrapper: {
     display: 'flex',
