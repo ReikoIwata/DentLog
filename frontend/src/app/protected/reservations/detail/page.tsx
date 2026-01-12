@@ -4,6 +4,8 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import CommonButton from '@/components/ui/CommonButton';
+// フッターコンポーネントをインポート
+import BottomNav from "@/components/ui/BottomNav";
 
 export default function ReservationDetailPage() {
   const router = useRouter();
@@ -13,19 +15,20 @@ export default function ReservationDetailPage() {
     setToastStatus('success');
     setTimeout(() => {
       setToastStatus(null);
-      router.push('/protected/reservations');
+      // カレンダーページへ戻る
+      router.push('/protected/reservations/calendar');
     }, 2000);
   };
 
   return (
-    <div style={styles.wrapper}>
+    <main style={styles.outerWrapper}>
       <div style={styles.container}>
         {/* ヘッダー */}
         <div style={styles.header}>
           <h3 style={styles.headerTitle}>予定の詳細</h3>
         </div>
 
-        {/* メイン部分 */}
+        {/* メイン部分: overflowY: 'auto' でスクロール可能に */}
         <div style={styles.mainContent}>
           <div style={styles.infoWrapper}>
             {/* 左側：テキスト情報 */}
@@ -36,12 +39,12 @@ export default function ReservationDetailPage() {
               <div style={styles.detailBadge}>健診</div>
             </div>
             
-            {/* 右側：apointment.png サイズをさらに大きく(150px)しても消えないように配置 */}
+            {/* 右側：apointment.png */}
             <div style={styles.imageRightContainer}>
               <Image 
                 src="/image/apointment.png" 
                 alt="apointment" 
-                width={128} // 130からさらに大きく調整可能
+                width={128} 
                 height={128}
                 priority
                 style={{ objectFit: 'contain' }}
@@ -53,31 +56,34 @@ export default function ReservationDetailPage() {
           <div style={styles.messageBox}>
             <p style={styles.messageText}>大切な予約です🦷</p>
           </div>
-        </div>
 
-        {/* 削除欄エリア */}
-        <div style={styles.bottomSection}>
-          <div style={styles.deleteActionArea}>
-            <div style={styles.overlayImage}>
-              <Image 
-                src="/image/delete.png" 
-                alt="delete" 
-                width={110} 
-                height={110} 
-                style={{ objectFit: 'contain' }}
-              />
-            </div>
+          {/* 削除欄エリア */}
+          <div style={styles.bottomSection}>
+            <div style={styles.deleteActionArea}>
+              <div style={styles.overlayImage}>
+                <Image 
+                  src="/image/delete.png" 
+                  alt="delete" 
+                  width={110} 
+                  height={110} 
+                  style={{ objectFit: 'contain' }}
+                />
+              </div>
 
-            <div style={styles.buttonWrapper}>
-              <CommonButton
-                label="✖ 削除する"
-                customColor="#ff7675"
-                onClick={() => setToastStatus('confirm')}
-              />
+              <div style={styles.buttonWrapper}>
+                <CommonButton
+                  label="✖ 削除する"
+                  customColor="#ff7675"
+                  onClick={() => setToastStatus('confirm')}
+                />
+              </div>
             </div>
           </div>
         </div>
       </div>
+
+      {/* フッターを最下部に配置 */}
+      <BottomNav />
 
       {/* トースト */}
       {toastStatus === 'confirm' && (
@@ -95,45 +101,49 @@ export default function ReservationDetailPage() {
           予約を削除しました！✨
         </div>
       )}
-    </div>
+    </main>
   );
 }
 
 const styles: { [key: string]: React.CSSProperties } = {
-  wrapper: {
+  // 画面全体を制御する外枠
+  outerWrapper: {
     backgroundColor: '#e0f2f1',
-    minHeight: '100vh',
+    height: '100dvh', // 画面の高さに固定
     display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: '20px'
+    flexDirection: 'column',
+    overflow: 'hidden',
+    position: 'relative'
   },
   container: {
+    flex: 1, // フッター以外のスペースをすべて使う
     width: '100%',
     maxWidth: '375px',
-    height: '85vh', 
+    margin: '20px auto', // 中央寄せ
     backgroundColor: '#fff',
     borderRadius: '30px',
     padding: '20px',
     boxShadow: '0 10px 25px rgba(0,0,0,0.05)',
     display: 'flex',
     flexDirection: 'column',
-    overflow: 'hidden' // コンテナからはみ出さないように
+    overflow: 'hidden'
   },
   header: {
     display: 'flex',
     justifyContent: 'center',
-    paddingBottom: '10px'
+    paddingBottom: '10px',
+    flexShrink: 0
   },
   headerTitle: {
-    margin: 20,
-    fontSize: '30px',
+    margin: '10px 0',
+    fontSize: '24px',
     fontWeight: 'bold'
   },
   mainContent: {
     flex: 1,
     display: 'flex',
-    flexDirection: 'column'
+    flexDirection: 'column',
+    overflowY: 'auto' // 内容が多い場合に内部でスクロール
   },
   infoWrapper: {
     display: 'flex',
@@ -156,10 +166,10 @@ const styles: { [key: string]: React.CSSProperties } = {
   },
   imageRightContainer: {
     position: 'absolute', 
-    right: '10px',      // 右端の位置を調整
+    right: '0px',
     top: '50%',
     transform: 'translateY(-50%)',
-    zIndex: 120,         // 文字より前面
+    zIndex: 120,
     pointerEvents: 'none' 
   },
   detailBadge: {
@@ -168,7 +178,7 @@ const styles: { [key: string]: React.CSSProperties } = {
     justifyContent: 'center',
     backgroundColor: '#81d4fa',
     color: 'white',
-    padding: '10px 24px',
+    padding: '8px 20px',
     borderRadius: '30px',
     fontSize: '18px',
     fontWeight: 'bold',
@@ -177,7 +187,7 @@ const styles: { [key: string]: React.CSSProperties } = {
   messageBox: {
     textAlign: 'center',
     marginTop: 'auto',
-    marginBottom: '30px'
+    marginBottom: '20px'
   },
   messageText: {
     margin: 0, 
@@ -187,7 +197,8 @@ const styles: { [key: string]: React.CSSProperties } = {
   },
   bottomSection: {
     paddingTop: '20px',
-    borderTop: '1px solid #f0f0f0'
+    borderTop: '1px solid #f0f0f0',
+    flexShrink: 0
   },
   deleteActionArea: {
     display: 'flex',
@@ -199,7 +210,7 @@ const styles: { [key: string]: React.CSSProperties } = {
   },
   overlayImage: {
     position: 'absolute',
-    left: '15px',
+    left: '0px',
     top: '50%',
     transform: 'translateY(-50%)',
     pointerEvents: 'none',
