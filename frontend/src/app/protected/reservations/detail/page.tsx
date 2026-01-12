@@ -41,8 +41,8 @@ export default function ReservationDetailPage() {
               <Image 
                 src="/image/apointment.png" 
                 alt="apointment" 
-                width={170} // 130からさらに大きく調整可能
-                height={170}
+                width={128} // 130からさらに大きく調整可能
+                height={128}
                 priority
                 style={{ objectFit: 'contain' }}
               />
@@ -51,7 +51,7 @@ export default function ReservationDetailPage() {
 
           {/* メッセージ */}
           <div style={styles.messageBox}>
-            <p style={styles.messageText}>大切な予約データです🦷</p>
+            <p style={styles.messageText}>大切な予約です🦷</p>
           </div>
         </div>
 
@@ -126,7 +126,7 @@ const styles: { [key: string]: React.CSSProperties } = {
     paddingBottom: '10px'
   },
   headerTitle: {
-    margin: 0,
+    margin: 20,
     fontSize: '30px',
     fontWeight: 'bold'
   },
@@ -142,7 +142,7 @@ const styles: { [key: string]: React.CSSProperties } = {
     marginBottom: '30px',
     marginTop: '20px',
     position: 'relative',
-    minHeight: '160px' // 画像が大きくても領域を確保
+    minHeight: '160px' 
   },
   textGroup: {
     flex: 1,
@@ -156,10 +156,10 @@ const styles: { [key: string]: React.CSSProperties } = {
   },
   imageRightContainer: {
     position: 'absolute', 
-    right: '-10px',      // 右端の位置を調整
+    right: '10px',      // 右端の位置を調整
     top: '50%',
     transform: 'translateY(-50%)',
-    zIndex: 100,         // 文字より前面
+    zIndex: 120,         // 文字より前面
     pointerEvents: 'none' 
   },
   detailBadge: {
@@ -177,7 +177,7 @@ const styles: { [key: string]: React.CSSProperties } = {
   messageBox: {
     textAlign: 'center',
     marginTop: 'auto',
-    marginBottom: '40px'
+    marginBottom: '30px'
   },
   messageText: {
     margin: 0, 
@@ -206,7 +206,7 @@ const styles: { [key: string]: React.CSSProperties } = {
     zIndex: 10
   },
   buttonWrapper: {
-    width: '150px',
+    width: '170px',
     display: 'flex',
     justifyContent: 'center'
   },

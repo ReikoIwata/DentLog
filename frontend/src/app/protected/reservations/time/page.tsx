@@ -1,259 +1,329 @@
 "use client";
 
-import { createCalendarEvent } from "@/lib/api/calendar";
-import { useState, } from "react";
-import { useSearchParams } from "next/navigation";
-import CommonButton from "@/components/ui/CommonButton";
+import React, { useState, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import Image from 'next/image';
+import { auth } from "@/lib/infra/firebase";
+import CommonButton from '@/components/ui/CommonButton';
 import BottomNav from "@/components/ui/BottomNav";
-import CommonInput from "@/components/ui/CommonInput";
-import SectionLabel from "@/components/calendar/SectionLabel";
-import { AlertModal } from '@/components/calendar/AlertModal';
 
-const CHARACTER_NORMAL = "/tooth_whichi.png";
-const CHARACTER_SUCCESS = "/tooth_success.png";
-const LIGHT_GREEN = "#7DD3C0";
-const BACKGROUND_LIGHT_GREEN = "#E8F7F3";
+// スタイル定数（ReservationTimePageの雰囲気に合わせる場合はここを調整）
+const LIGHT_GREEN_BG = "#E8F7F3";
 
-export default function ReservationTimePage() {
-  const params = useSearchParams();
-  const date = params.get("date");
-  const [title, setTitle] = useState("");
-  const [eventType, setEventType] = useState("");
-  const [hour, setHour] = useState(10);
-  const [minute, setMinute] = useState(0);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
-  const [modalState, setModalState] = useState({isOpen: false,message: ''});
+export default function ReservationDetailPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   
-  // @ts-ignore
-  const handleOpenModal = (msg) => { setModalState({ isOpen: true, message: msg }); };
-  const handleCloseModal = () => {setModalState({ isOpen: false, message: '' });};
+  // URLからIDと日付を取得
+  const eventId = searchParams.get("id");
+  const eventDate = searchParams.get("date");
 
+  const [event, setEvent] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [toastStatus, setToastStatus] = useState<'confirm' | 'success' | null>(null);
 
-  if (!date) return <p>日付が取得できませんでした</p>;
-  const [year, month, day] = date.split("-");
-  const dayOfWeek = new Date(date).toLocaleDateString("ja-JP", { weekday: "short" });
+  // 1. データのフェッチ処理（カレンダーページの成功例に準拠）
+  useEffect(() => {
+    const fetchDetail = async () => {
+      const token = await auth.currentUser?.getIdToken();
+      if (!token || !eventId || !eventDate) {
+        setLoading(false);
+        return;
+      }
 
-  const handleSubmit = async () => {
-    // バリデーション
-    if (!eventType) { setErrorMessage("治療か健診を選択してください"); return; }
-    if (!title.trim()) { setErrorMessage("病院名を入力してください"); return; }
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_API_BASE_URL}/calendar/events/${eventDate}`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
 
-    // 過去時刻チェック
-    const selectedDateTime = new Date(`${date}T${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}:00`);
-    const now = new Date();
+        if (res.ok) {
+          const events = await res.json();
+          // リストから対象のIDを探す
+          const target = events.find((e: any) => String(e.id) === String(eventId));
+          setEvent(target);
+        }
+      } catch (err) {
+        console.error("データ取得失敗", err);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-    // 過去の記録バリデート
-    if (selectedDateTime < now) {
-      handleOpenModal("過去の時間は予約できません。");
-      return;
-    }
-      
-    setIsSubmitting(true);
-    // エラーメッセージを一旦クリア
-    setErrorMessage(""); 
-    const eventDateTime = `${date}T${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}:00+09:00`;
-    
+    fetchDetail();
+  }, [eventId, eventDate]);
+
+  // 2. 削除処理（バックエンドのDELETEエンドポイントへ）
+  const executeDelete = async () => {
+    const token = await auth.currentUser?.getIdToken();
+    if (!token || !eventId) return;
+
     try {
-      await createCalendarEvent({ type: eventType as any, title, date: eventDateTime });
-      setIsSuccess(true);
-      // 登録成功時にメッセージを完全に消去
-      setErrorMessage(""); 
-    } catch (e) {
-      setErrorMessage("登録に失敗しました");
-    } finally { 
-      setIsSubmitting(false); 
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_BASE_URL}/calendar/events/${eventId}`,
+        {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      if (res.ok) {
+        setToastStatus('success');
+        setTimeout(() => {
+          setToastStatus(null);
+          router.push('/protected/reservations/calendar');
+        }, 2000);
+      }
+    } catch (err) {
+      console.error("削除に失敗しました", err);
     }
   };
 
-  // 時刻▲▼ボタンのサイズ
-  const timeAdjustButtonStyle = {
-    backgroundColor: LIGHT_GREEN,
-    border: "none",
-    borderRadius: "8px",
-    padding: "4px 20px",
-    margin: "2px",
-    fontSize: "0.8rem",
-    color: "white",
-    cursor: "pointer",
-    minWidth: "60px"
+  // 3. 日付フォーマットのヘルパー
+  const formatDisplayDate = (dateStr: string) => {
+    const date = new Date(dateStr);
+    const dayOfWeek = date.toLocaleDateString("ja-JP", { weekday: "short" });
+    return {
+      dateText: `${date.getMonth() + 1}月${date.getDate()}日(${dayOfWeek})`,
+      timeText: `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")} 〜`
+    };
   };
+
+  if (loading) return <div style={styles.wrapper}>読み込み中...</div>;
+  if (!event) return <div style={styles.wrapper}>予約情報が見つかりませんでした</div>;
+
+  const { dateText, timeText } = formatDisplayDate(event.date);
 
   return (
-    // iPhoneSE向けに高さを固定し、中身を均等配置 (justify-between)
-    <main className="reservation-time-page" style={{ 
-      display: "flex", 
-      flexDirection: "column", 
-      height: "100dvh", 
-      paddingBottom: "80px", // BottomNavのスペース
-      overflow: "hidden",
-      backgroundColor: BACKGROUND_LIGHT_GREEN 
-    }}>
-
-      {/* キャラクター: サイズを少し抑えてバランス調整 */}
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", paddingTop: "10px" }}>
-        <img
-          src={isSuccess ? CHARACTER_SUCCESS : CHARACTER_NORMAL}
-          alt="歯のキャラクター"
-          style={{ width: 120, marginBottom: "-10px" }}
-        />
-        
-       {/* メッセージエリア */}
-        {!isSuccess ? (
-          <h1 style={{ textAlign: "center", fontSize: "1rem", margin: "10px 0" }}>
-            治療か健診を選んで時間を登録してね🦷
-          </h1>
-        ) : (
-
-          /* 登録完了時のメッセージ */
-          <h1
-            style={{
-              textAlign: "center",
-              fontSize: "1.3rem",
-              margin: "10px 0",
-              color: "#2f9e44",
-              lineHeight: "1.2",
-              padding: "0 20px",
-            }}
-          >
-            <div>
-            {Number(month)}月{Number(day)}日({dayOfWeek})
-            {String(hour).padStart(2, '0')}時{String(minute).padStart(2, '0')}分から
-            </div>
-            <div>
-            「{title}」での
-            </div>
-            <div>
-            {eventType}の予定を登録しました🦷</div>
-          </h1>
-        )}
-      </div>
-
-      <div
-        style={{
-          flex: 1,
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-around",
-        }}
-      ></div>
-
-      {/* 各セクションをflex-1で均等に配置することで、要素間の真ん中配置を実現 */}
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-around" }}>
-        
-        {/* 日付ラベル*/}
-        {!isSuccess && (
-       <div style={{ 
-          textAlign: "center", 
-          fontSize: "1.2rem", // 1remから20%アップ
-          fontWeight: "bold",
-          color: "#333" 
-        }}>
-          {Number(month)}月{Number(day)}日({dayOfWeek})の予定
+    <div style={styles.wrapper}>
+      <div style={styles.container}>
+        {/* ヘッダー */}
+        <div style={styles.header}>
+          <h3 style={styles.headerTitle}>予定の詳細</h3>
         </div>
-        )}
 
-        {/* 治療・健診ボタン*/}
-        {!isSuccess && (
-          <section style={{ display: "flex", justifyContent: "center", gap: 20 }}>
-            <CircleButton label="治療" color="#ff6b6b" selected={eventType === "治療"} onClick={() => setEventType("治療")} />
-            <CircleButton label="健診" color="#4dabf7" selected={eventType === "健診"} onClick={() => setEventType("健診")} />
-          </section>
-        )}
-        
-        {/* 時刻表示 */}
-        {!isSuccess && (
-          <section style={{ textAlign: "center" }}>
-            {/* <p style={{ fontSize: "1rem", color: "#666" }}>時間</p> */}
-            <div style={{ fontSize: "2.2rem", fontWeight: "bold" }}>
-              {String(hour).padStart(2, "0")}:{String(minute).padStart(2, "0")}
+        {/* メイン：予約情報表示 */}
+        <div style={styles.mainContent}>
+          <div style={styles.infoWrapper}>
+            <div style={styles.textGroup}>
+              <div style={styles.primaryText}>{event.title}</div>
+              <div style={styles.primaryText}>{dateText}</div>
+              <div style={styles.primaryText}>{timeText}</div>
+              
+              {/* バッジ：スキーマのtypeに合わせて表示を切り替え */}
+              <div style={styles.detailBadge}>
+                {event.type === "checkup" || event.type === "健診" ? "健診" : "治療"}
+              </div>
             </div>
-            <div style={{ display: "flex", justifyContent: "center", gap: "5px" }}>
-              <button style={timeAdjustButtonStyle} onClick={() => setHour((h) => (h + 1) % 24)}>▲ 時</button>
-              <button style={timeAdjustButtonStyle} onClick={() => setMinute((m) => (m + 5) % 60)}>▲ 分</button>
-            </div>
-            <div style={{ display: "flex", justifyContent: "center", gap: "5px" }}>
-              <button style={timeAdjustButtonStyle} onClick={() => setHour((h) => (h + 23) % 24)}>▼ 時</button>
-              <button style={timeAdjustButtonStyle} onClick={() => setMinute((m) => (m + 55) % 60)}>▼ 分</button>
-            </div>
-          </section>
-        )}
-
-        {/* 医院名ラベルと入力欄*/}
-        <section style={{ 
-          fontSize: "0.9rem", 
-          color: "#555", 
-          fontWeight: "bold",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center"
-          }}>
-              🦷予約している歯科医院名を入力してね🦷
-           
-            <div style={{ width: "100%", maxWidth: 320 }}>
-              <CommonInput
-                type="text"
-                value={title}
-                placeholder="〇〇歯科クリニック"
-                onChange={(e) => setTitle(e.target.value)}
+            
+            {/* 右側：apointment.png（大きく表示） */}
+            <div style={styles.imageRightContainer}>
+              <Image 
+                src="/image/apointment.png" 
+                alt="apointment" 
+                width={170} 
+                height={170} 
+                priority
+                style={{ objectFit: 'contain' }}
               />
             </div>
-            </section>
-      </div>
-            
-      
-
-      {/* 登録ボタン */}
-      {!isSuccess && (
-        <section style={{ display: "flex", justifyContent: "center", padding: "10px 0" }}>
-          <div style={{ width: "100%", maxWidth: 320 }}>
-            <CommonButton
-              label={isSubmitting ? "登録中…" : "登録OK"}
-              onClick={handleSubmit}
-              disabled={isSubmitting}
-            />
           </div>
-        </section>
-      )}
 
-      {errorMessage && <p style={{ color: "#e03131", textAlign: "center", fontSize: "0.7rem" }}>{errorMessage}</p>}
-      
+          <div style={styles.messageBox}>
+            <p style={styles.messageText}>大切な予約データです🦷</p>
+          </div>
+        </div>
+
+        {/* 下部：削除アクション */}
+        <div style={styles.bottomSection}>
+          <div style={styles.deleteActionArea}>
+            <div style={styles.overlayImage}>
+              <Image 
+                src="/image/delete.png" 
+                alt="delete" 
+                width={110} 
+                height={110} 
+                style={{ objectFit: 'contain' }}
+              />
+            </div>
+
+            <div style={styles.buttonWrapper}>
+              <CommonButton
+                label="✖ 削除する"
+                customColor="#ff7675"
+                onClick={() => setToastStatus('confirm')}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
       <BottomNav />
 
-      {/* アラートモーダル */}
-      <AlertModal 
-        isOpen={modalState.isOpen} 
-        onClose={handleCloseModal} 
-        message={modalState.message} 
-      />
-    </main>
+      {/* 削除確認トースト */}
+      {toastStatus === 'confirm' && (
+        <div style={styles.toastContainer}>
+          <p style={{ margin: '0 0 12px 0' }}>本当に削除しますか？🦷</p>
+          <div style={{ display: 'flex', gap: '10px', justifyContent: 'center' }}>
+            <button onClick={executeDelete} style={styles.toastBtnConfirm}>はい</button>
+            <button onClick={() => setToastStatus(null)} style={styles.toastBtnCancel}>いいえ</button>
+          </div>
+        </div>
+      )}
+
+      {/* 削除成功トースト */}
+      {toastStatus === 'success' && (
+        <div style={styles.toastContainer}>
+          予約を削除しました！✨
+        </div>
+      )}
+    </div>
   );
 }
 
-type CircleButtonProps = {
-  label: string;
-  color: string;
-  selected: boolean;
-  onClick: () => void;
+// デザインを維持するためのスタイル定義
+const styles: { [key: string]: React.CSSProperties } = {
+  wrapper: {
+    backgroundColor: '#e0f2f1',
+    minHeight: '100vh',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: '20px',
+    paddingBottom: '80px', // BottomNav用
+  },
+  container: {
+    width: '100%',
+    maxWidth: '375px',
+    height: '80vh', 
+    backgroundColor: '#fff',
+    borderRadius: '30px',
+    padding: '20px',
+    boxShadow: '0 10px 25px rgba(0,0,0,0.05)',
+    display: 'flex',
+    flexDirection: 'column',
+    overflow: 'hidden'
+  },
+  header: {
+    display: 'flex',
+    justifyContent: 'center',
+    paddingBottom: '10px'
+  },
+  headerTitle: {
+    margin: 0,
+    fontSize: '28px',
+    fontWeight: 'bold'
+  },
+  mainContent: {
+    flex: 1,
+    display: 'flex',
+    flexDirection: 'column'
+  },
+  infoWrapper: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: '30px',
+    marginTop: '20px',
+    position: 'relative',
+    minHeight: '160px'
+  },
+  textGroup: {
+    flex: 1,
+    zIndex: 1
+  },
+  primaryText: {
+    fontSize: '22px', 
+    fontWeight: 'bold',
+    color: '#333',
+    lineHeight: '1.4'
+  },
+  imageRightContainer: {
+    position: 'absolute', 
+    right: '-20px',
+    top: '50%',
+    transform: 'translateY(-50%)',
+    zIndex: 100,
+    pointerEvents: 'none'
+  },
+  detailBadge: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#81d4fa',
+    color: 'white',
+    padding: '8px 24px',
+    borderRadius: '30px',
+    fontSize: '18px',
+    fontWeight: 'bold',
+    marginTop: '15px'
+  },
+  messageBox: {
+    textAlign: 'center',
+    marginTop: 'auto',
+    marginBottom: '20px'
+  },
+  messageText: {
+    fontSize: '16px', 
+    color: '#555', 
+    fontWeight: 'bold'
+  },
+  bottomSection: {
+    paddingTop: '10px',
+    borderTop: '1px solid #f0f0f0'
+  },
+  deleteActionArea: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    position: 'relative',
+    height: '100px',
+    width: '100%'
+  },
+  overlayImage: {
+    position: 'absolute',
+    left: '10px',
+    top: '50%',
+    transform: 'translateY(-50%)',
+    pointerEvents: 'none',
+    zIndex: 10
+  },
+  buttonWrapper: {
+    width: '150px',
+    zIndex: 5
+  },
+  toastContainer: {
+    position: 'fixed',
+    top: '50%',
+    left: '50%',
+    transform: 'translate(-50%, -50%)',
+    backgroundColor: '#00796B',
+    color: '#FFFFFF',
+    padding: '20px 30px',
+    borderRadius: '20px',
+    fontSize: '1rem',
+    fontWeight: 600,
+    boxShadow: '0 12px 30px rgba(0,0,0,0.3)',
+    zIndex: 1000,
+    textAlign: 'center',
+    minWidth: '260px'
+  },
+  toastBtnConfirm: {
+    padding: '8px 20px',
+    borderRadius: '8px',
+    border: 'none',
+    backgroundColor: '#fff',
+    color: '#00796B',
+    fontWeight: 'bold',
+    cursor: 'pointer'
+  },
+  toastBtnCancel: {
+    padding: '8px 20px',
+    borderRadius: '8px',
+    border: '1px solid #fff',
+    backgroundColor: 'transparent',
+    color: '#fff',
+    fontWeight: 'bold',
+    cursor: 'pointer'
+  }
 };
-
-function CircleButton({ label, color, selected, onClick }: CircleButtonProps) {
-  return (
-    <button
-      onClick={onClick}
-      style={{
-        width: 85,
-        height: 85,
-        borderRadius: "50%",
-        backgroundColor: selected ? color : "#eee",
-        color: selected ? "#fff" : "#999",
-        border: "none",
-        fontSize: 16,
-        fontWeight: "bold",
-      }}
-    >
-      {label}
-    </button>
-  );
-}
