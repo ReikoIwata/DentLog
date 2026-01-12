@@ -1,24 +1,95 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useState, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
+import { auth } from "@/lib/infra/firebase";
 import CommonButton from '@/components/ui/CommonButton';
-// フッターコンポーネントをインポート
 import BottomNav from "@/components/ui/BottomNav";
 
 export default function ReservationDetailPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  
+  // URLパラメータ (?id=...&date=...) を取得
+  const eventId = searchParams.get("id");
+  const eventDate = searchParams.get("date");
+
+  const [event, setEvent] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
   const [toastStatus, setToastStatus] = useState<'confirm' | 'success' | null>(null);
 
-  const executeDelete = () => {
-    setToastStatus('success');
-    setTimeout(() => {
-      setToastStatus(null);
-      // カレンダーページへ戻る
-      router.push('/protected/reservations/calendar');
-    }, 2000);
+  // 1. データのフェッチ処理
+  useEffect(() => {
+    const fetchDetail = async () => {
+      const token = await auth.currentUser?.getIdToken();
+      if (!token || !eventId || !eventDate) {
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_API_BASE_URL}/calendar/events/${eventDate}`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+
+        if (res.ok) {
+          const events = await res.json();
+          // リストの中からURLのIDと一致するものを探す
+          const target = events.find((e: any) => String(e.id) === String(eventId));
+          setEvent(target);
+        }
+      } catch (err) {
+        console.error("データ取得失敗", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDetail();
+  }, [eventId, eventDate]);
+
+  // 2. 削除処理
+  const executeDelete = async () => {
+    const token = await auth.currentUser?.getIdToken();
+    if (!token || !eventId) return;
+
+    try {
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_BASE_URL}/calendar/events/${eventId}`,
+        {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      if (res.ok) {
+        setToastStatus('success');
+        setTimeout(() => {
+          setToastStatus(null);
+          router.push('/protected/reservations/calendar');
+        }, 2000);
+      }
+    } catch (err) {
+      console.error("削除失敗", err);
+    }
   };
+
+  // 日付と時間の表示用フォーマット
+  const formatDisplay = (dateStr: string) => {
+    const d = new Date(dateStr);
+    const dayOfWeek = d.toLocaleDateString("ja-JP", { weekday: "short" });
+    return {
+      dateText: `${d.getMonth() + 1}月${d.getDate()}日(${dayOfWeek})`,
+      timeText: `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")} 〜`
+    };
+  };
+
+  if (loading) return <div style={styles.outerWrapper}>読み込み中...</div>;
+  if (!event) return <div style={styles.outerWrapper}>予約情報が見つかりませんでした</div>;
+
+  const { dateText, timeText } = formatDisplay(event.date);
 
   return (
     <main style={styles.outerWrapper}>
@@ -28,18 +99,20 @@ export default function ReservationDetailPage() {
           <h3 style={styles.headerTitle}>予定の詳細</h3>
         </div>
 
-        {/* メイン部分: overflowY: 'auto' でスクロール可能に */}
+        {/* メイン部分 */}
         <div style={styles.mainContent}>
           <div style={styles.infoWrapper}>
-            {/* 左側：テキスト情報 */}
+            {/* 左側：取得したリアルデータを表示 */}
             <div style={styles.textGroup}>
-              <div style={styles.primaryText}>きりん病院</div>
-              <div style={styles.primaryText}>1月23日(金)</div>
-              <div style={styles.primaryText}>10:00 〜</div>
-              <div style={styles.detailBadge}>健診</div>
+              <div style={styles.primaryText}>{event.title || "きりん病院"}</div>
+              <div style={styles.primaryText}>{dateText}</div>
+              <div style={styles.primaryText}>{timeText}</div>
+              <div style={styles.detailBadge}>
+                {event.type === "checkup" || event.type === "健診" ? "健診" : "治療"}
+              </div>
             </div>
             
-            {/* 右側：apointment.png */}
+            {/* 右側：画像 */}
             <div style={styles.imageRightContainer}>
               <Image 
                 src="/image/apointment.png" 
@@ -52,12 +125,11 @@ export default function ReservationDetailPage() {
             </div>
           </div>
 
-          {/* メッセージ */}
           <div style={styles.messageBox}>
             <p style={styles.messageText}>大切な予約です🦷</p>
           </div>
 
-          {/* 削除欄エリア */}
+          {/* 削除アクション */}
           <div style={styles.bottomSection}>
             <div style={styles.deleteActionArea}>
               <div style={styles.overlayImage}>
@@ -82,7 +154,6 @@ export default function ReservationDetailPage() {
         </div>
       </div>
 
-      {/* フッターを最下部に配置 */}
       <BottomNav />
 
       {/* トースト */}
@@ -106,7 +177,6 @@ export default function ReservationDetailPage() {
 }
 
 const styles: { [key: string]: React.CSSProperties } = {
-  // 画面全体を制御する外枠
   outerWrapper: {
     backgroundColor: '#e0f2f1',
     height: '90dvh', 
@@ -116,10 +186,10 @@ const styles: { [key: string]: React.CSSProperties } = {
     position: 'relative'
   },
   container: {
-    flex: 1, // 
+    flex: 1,
     width: '85%',
     maxWidth: '375px',
-    margin: '35px auto', // 中央寄せ
+    margin: '35px auto', 
     backgroundColor: '#fff',
     borderRadius: '30px',
     padding: '20px',
@@ -159,10 +229,10 @@ const styles: { [key: string]: React.CSSProperties } = {
     zIndex: 1 
   },
   primaryText: {
-    fontSize: '24px', 
+    fontSize: '22px', 
     fontWeight: 'bold',
     color: '#333',
-    lineHeight: '1.3'
+    lineHeight: '1.4'
   },
   imageRightContainer: {
     position: 'absolute', 
