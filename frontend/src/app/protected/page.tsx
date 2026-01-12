@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { signOut } from "firebase/auth";
@@ -29,7 +29,18 @@ const TOOTH_IMAGES = [
 export default function HomePage() {
   const router = useRouter();
 
-  // 🔐 ログアウト処理（UI側）
+  // 🦷 ガイド（レビュー用：毎回5秒表示）
+  const [showGuide, setShowGuide] = useState(false);
+
+  useEffect(() => {
+    setShowGuide(true);
+    const timer = setTimeout(() => {
+      setShowGuide(false);
+    }, 5000);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // 🔐 ログアウト
   const handleLogout = async () => {
     await signOut(auth);
     router.replace("/auth/login");
@@ -42,11 +53,10 @@ export default function HomePage() {
   const isLoading = isEventsLoading || isReminderLoading;
 
   const [showMessage, setShowMessage] = useState(false);
-  const [message, setMessage] = useState("SAMPLEメッセージ");
+  const [message, setMessage] = useState("");
   const [isAnimating, setIsAnimating] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  // ✅ 表示中の歯ちゃん画像
   const [characterImage, setCharacterImage] = useState(TOOTH_IMAGES[0]);
 
   const pickRandomImage = (current: string) => {
@@ -56,13 +66,17 @@ export default function HomePage() {
 
   const handleCharacterClick = async () => {
     if (loading) return;
-    setLoading(true);
 
+    // 👇 歯ちゃんをタップしたらガイドを即消す
+    if (showGuide) {
+      setShowGuide(false);
+    }
+
+    setLoading(true);
     setShowMessage(true);
     setMessage("歯ちゃんが考え中…🦷💭");
 
     setCharacterImage((prev) => pickRandomImage(prev));
-
     setIsAnimating(true);
     setTimeout(() => setIsAnimating(false), 300);
 
@@ -77,16 +91,8 @@ export default function HomePage() {
   };
 
   return (
-    <main
-      className="
-        relative h-screen w-full
-        flex flex-col items-center
-        overflow-hidden
-        bg-[url('/image/tooth_bg_sky.png')]
-        bg-cover bg-center bg-no-repeat
-      "
-    >
-      {/* 🔐 ホーム画面専用ログアウトボタン */}
+    <main className="relative h-screen w-full flex flex-col items-center overflow-hidden bg-[url('/image/tooth_bg_sky.png')] bg-cover bg-center">
+      {/* ログアウト */}
       <button onClick={handleLogout} className="fixed top-2 right-2 z-50 p-2">
         <Image
           src="/icons8-出口-50.png"
@@ -108,13 +114,20 @@ export default function HomePage() {
       </section>
 
       {/* キャラクター */}
-      <section onClick={handleCharacterClick} role="button">
+      <section>
         <div
+          onClick={!loading ? handleCharacterClick : undefined}
+          role="button"
           className={`
             relative w-full h-full max-h-[260px]
             flex items-center justify-center
-            transition-transform duration-300
-            ${isAnimating ? "scale-95 -translate-y-2" : "scale-100 translate-y-0"}
+            transition-all duration-300
+            ${
+              loading
+                ? "pointer-events-none cursor-wait filter brightness-90 saturate-75"
+                : "cursor-pointer"
+            }
+            ${isAnimating ? "scale-95 -translate-y-2" : ""}
           `}
         >
           <Image
@@ -125,23 +138,39 @@ export default function HomePage() {
             priority
             className={`
               transition-opacity duration-300
-              ${loading ? "opacity-60" : "opacity-100"}
+              ${loading ? "opacity-90" : "opacity-100"}
             `}
           />
         </div>
-
-        {/* セリフ */}
-        {showMessage && (
-          <div className="w-full flex justify-center animate-in fade-in slide-in-from-top-4 duration-300">
-            <div className="w-full max-w-md px-6">
-              <CharacterBubble
-                title="歯ちゃんからのメッセージ"
-                message={message}
-              />
-            </div>
-          </div>
-        )}
       </section>
+
+      {/* 🦷 ガイド（四角） */}
+      {showGuide && (
+        <div className="w-full flex justify-center mt-2">
+          <div
+            className="
+              bg-yellow-100
+              border border-yellow-400
+              text-yellow-900
+              rounded-lg
+              px-4 py-3
+              text-sm
+              shadow-md
+            "
+          >
+            🦷 歯ちゃんをタップしてみてね
+            <br />
+            ワンポイントアドバイスをお話しするよ
+          </div>
+        </div>
+      )}
+
+      {/* 💬 LLM吹き出し */}
+      {showMessage && !showGuide && (
+        <div className="w-full flex justify-center mt-2">
+          <CharacterBubble message={message} />
+        </div>
+      )}
 
       <nav>
         <BottomNav />

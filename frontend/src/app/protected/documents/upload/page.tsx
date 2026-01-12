@@ -13,22 +13,23 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 export default function DocumentUploadPage() {
   const [file, setFile] = useState<File | null>(null);
   const [checkDate, setCheckDate] = useState<string>("");
+  const [toast, setToast] = useState<string | null>(null);
   const router = useRouter();
 
   const handleConfirmUpload = async () => {
     if (!file) {
-      alert("画像を選択してください");
+      setToast("画像を選択してください");
       return;
     }
     if (!checkDate) {
-      alert("健診日を選択してください");
+      setToast("健診日を選択してください");
       return;
     }
 
     const auth = getAuth();
     const user = auth.currentUser;
     if (!user || !API_BASE_URL) {
-      alert("ログイン情報またはAPI設定エラー");
+      setToast("ログイン情報またはAPI設定エラー");
       return;
     }
 
@@ -54,11 +55,14 @@ export default function DocumentUploadPage() {
 
       if (!res.ok) throw new Error("API error");
 
-      alert("アップロード完了！");
-      router.push("/protected/documents");
+      // ✅ toast 表示 → 少し待って遷移
+      setToast("アップロードが完了しました！");
+      setTimeout(() => {
+        router.push("/protected/documents");
+      }, 1500);
     } catch (err) {
       console.error(err);
-      alert("アップロードに失敗しました");
+      setToast("アップロードに失敗しました");
     }
   };
 
@@ -162,6 +166,30 @@ export default function DocumentUploadPage() {
         />
         <CommonButton label="戻る" href="/protected/documents" />
       </div>
+
+      {/* ✅ Toast */}
+      {toast && (
+        <div
+          style={{
+            position: "fixed",
+            top: "55%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            backgroundColor: "#00796B", // 濃いティール
+            color: "#FFFFFF",
+            padding: "14px 24px",
+            borderRadius: "16px",
+            fontSize: "0.95rem",
+            fontWeight: 600,
+            boxShadow: "0 8px 24px rgba(0,0,0,0.25)",
+            zIndex: 200,
+            textAlign: "center",
+            minWidth: "220px",
+          }}
+        >
+          {toast}
+        </div>
+      )}
     </main>
   );
 }

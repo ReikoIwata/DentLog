@@ -1,4 +1,4 @@
-//プレミアム機能のCSS
+// //プレミアム機能のCSS
 export default function PremiumLayout({
   children,
 }: {
@@ -8,20 +8,30 @@ export default function PremiumLayout({
     <div
       style={{
         minHeight: "100vh",
-        backgroundColor: "rgba(238, 240, 142, 1)",
-        border: "4px double gold",
+        backgroundColor: "rgba(229, 230, 159, 1)",
+        border: "1px solid rgba(212, 175, 55, 0.3)",
         padding: "20px",
+        display: "flex",
+        flexDirection: "column",
       }}
     >
-      <header style={{ textAlign: "center", marginBottom: "20px" }}>
+      <header
+        style={{ textAlign: "center", marginBottom: "20px", marginTop: "10px"  }}
+      >
         <span
-          style={{ fontSize: "1.1rem", color: "#D4AF37", fontWeight: "bold" }}
+          style={{
+            fontSize: "1rem",
+            color: "#D4AF37",
+            fontWeight: "bold",
+            letterSpacing: "0.2em",
+            borderBottom: "1px solid #D4AF37",
+            paddingBottom: "4px",
+          }}
         >
-          ★ PREMIUM MEMBER SERVICE ★
+           PREMIUM MEMBER SERVICE 
         </span>
       </header>
-
-      {children}
+      <div style={{ flex: 1 }}>{children}</div>
     </div>
   );
 }

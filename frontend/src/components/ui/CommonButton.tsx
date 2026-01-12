@@ -6,6 +6,7 @@ interface ButtonProps {
   type?: "button" | "submit";
   className?: string;
   disabled?: boolean;
+  customColor?: string;
 }
 
 export default function CommonButton({
@@ -14,7 +15,8 @@ export default function CommonButton({
   onClick,
   type = "button",
   className = "",
-  disabled = false, 
+  disabled = false,
+  customColor,
 }: ButtonProps) {
   const ButtonElement = (
     <button
@@ -24,7 +26,7 @@ export default function CommonButton({
       style={{
         padding: "15px 20px",
         cursor: "pointer",
-        backgroundColor: "#7dd3c0",
+        backgroundColor: customColor || "#7dd3c0",
         color: "white",
         border: "none",
         borderRadius: "30px",
