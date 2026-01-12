@@ -168,9 +168,11 @@ const handleSelectDate = (date: Date) => {
   if (selectedMember === "me") {
     if (existingEvent) {
       // 予約あり：詳細へ
+      console.log("予約あり：詳細へ遷移", ymd);
       router.push(`/protected/reservations/detail?id=${existingEvent.id}&date=${ymd}`);
     } else {
       // 予約なし：登録画面へ
+      console.log("予約なし：登録へ遷移", ymd);
       router.push(`/protected/reservations/time?date=${ymd}`);
     }
   }
