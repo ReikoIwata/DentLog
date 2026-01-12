@@ -19,7 +19,7 @@ export default function ReservationDetailPage() {
   const [loading, setLoading] = useState(true);
   const [toastStatus, setToastStatus] = useState<'confirm' | 'success' | null>(null);
 
-  // 1. データのフェッチ処理
+  // データのフェッチ処理
   useEffect(() => {
     const fetchDetail = async () => {
       const token = await auth.currentUser?.getIdToken();
@@ -50,7 +50,7 @@ export default function ReservationDetailPage() {
     fetchDetail();
   }, [eventId, eventDate]);
 
-  // 2. 削除処理
+  //  削除処理
   const executeDelete = async () => {
     const token = await auth.currentUser?.getIdToken();
     if (!token || !eventId) return;
@@ -91,28 +91,34 @@ export default function ReservationDetailPage() {
 
   const { dateText, timeText } = formatDisplay(event.date);
 
+  // 健診かどうかの判定
+  const isCheckup = event.type === "checkup" || event.type === "健診";
+  // バッジの背景色
+  const badgeBackgroundColor = isCheckup ? '#81d4fa' : '#ff8a80'; 
+
   return (
     <main style={styles.outerWrapper}>
       <div style={styles.container}>
-        {/* ヘッダー */}
         <div style={styles.header}>
           <h3 style={styles.headerTitle}>予定の詳細</h3>
         </div>
 
-        {/* メイン部分 */}
         <div style={styles.mainContent}>
           <div style={styles.infoWrapper}>
-            {/* 左側：取得したリアルデータを表示 */}
             <div style={styles.textGroup}>
-              <div style={styles.primaryText}>{event.title || "きりん病院"}</div>
               <div style={styles.primaryText}>{dateText}</div>
               <div style={styles.primaryText}>{timeText}</div>
-              <div style={styles.detailBadge}>
-                {event.type === "checkup" || event.type === "健診" ? "健診" : "治療"}
+              <div style={styles.primaryText}>『{event.title || "きりん病院"}』で</div>
+              
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '15px' }}>
+                <span style={{ fontSize: '18px', fontWeight: 'bold', color: '#333' }}></span>
+                <div style={{ ...styles.detailBadge, backgroundColor: badgeBackgroundColor, marginTop: 0 }}>
+                  {isCheckup ? "健診" : "治療"}
+                </div>
+                <span style={{ fontSize: '18px', fontWeight: 'bold', color: '#333' }}></span>
               </div>
             </div>
             
-            {/* 右側：画像 */}
             <div style={styles.imageRightContainer}>
               <Image 
                 src="/image/apointment.png" 
@@ -126,10 +132,11 @@ export default function ReservationDetailPage() {
           </div>
 
           <div style={styles.messageBox}>
-            <p style={styles.messageText}>大切な予約です🦷</p>
+            <p style={styles.messageText}>の予定が入っています✨</p>
+            <p style={{ ...styles.messageText, fontSize: '14px', marginTop: '30px', opacity: 0.8 }}>大切な予約です🦷</p>
           </div>
 
-          {/* 削除アクション */}
+          {/* 削除アクション部分は変更なし */}
           <div style={styles.bottomSection}>
             <div style={styles.deleteActionArea}>
               <div style={styles.overlayImage}>
@@ -261,7 +268,7 @@ const styles: { [key: string]: React.CSSProperties } = {
   },
   messageText: {
     margin: 0, 
-    fontSize: '16px', 
+    fontSize: '20px', 
     color: '#555', 
     fontWeight: 'bold'
   },
