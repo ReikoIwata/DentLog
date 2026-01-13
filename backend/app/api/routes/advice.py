@@ -3,8 +3,10 @@ from app.schemas.advice import AIAdviceRequest, AIAdviceResponse, AIAdviceData
 from app.core import llm
 from app.api.deps import get_current_user
 import logging
+
 router = APIRouter()
 logger = logging.getLogger(__name__)
+
 @router.post("/ai", response_model=AIAdviceResponse)
 async def get_ai_advice(
     request: AIAdviceRequest = None,
@@ -18,7 +20,7 @@ async def get_ai_advice(
         
     try:
         # ロジックを呼び出してメッセージを生成
-        advice_text = llm.generate_ai_advice(request)
+        advice_text = await llm.generate_ai_advice(request)
         
         # 設計書のレスポンス形式に合わせて返却
         return AIAdviceResponse(
