@@ -1,5 +1,5 @@
 "use client";
-
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { getAuth } from "firebase/auth";
@@ -167,7 +167,7 @@ export default function DocumentDetailPage() {
             boxSizing: "border-box",
           }}
         />
-        <div className="max-w-[260px] mx-auto flex flex-col gap-4 mt-4">
+        <div className="max-w-[150px] mx-auto flex flex-col gap-4 mt-6 mb-3">
           <CommonButton
             label={saving ? "保存中..." : "メモを保存"}
             onClick={handleSaveMemo}
@@ -175,12 +175,12 @@ export default function DocumentDetailPage() {
         </div>
       </div>
 
-      <div className="max-w-[260px] mx-auto flex flex-col gap-4 mt-6">
-        <CommonButton
-          label="一覧に戻る"
-          onClick={() => router.push("/protected/documents")}
-        />
-      </div>
+      <Link
+        href="/protected/documents"
+        className="!bg-transparent !text-gray-600 !text-base"
+      >
+        一覧に戻る
+      </Link>
     </main>
   );
 }
