@@ -35,7 +35,7 @@ const [state, setState] = useState<ReminderState>({
     `明日は${type}の日！！診察券を忘れずに💳`,
 
   today: (type) =>
-    `今日は${type}の日、気をつけて行ってらっしゃい✋`,
+    `今日は${type}だよ✨\n歯を磨いていこう🦷`,
 };
 
    setState({
