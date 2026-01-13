@@ -226,8 +226,8 @@ const styles: { [key: string]: React.CSSProperties } = {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: '30px',
-    marginTop: '20px',
+    marginBottom: '20px',
+    marginTop: '10px',
     position: 'relative',
     minHeight: '160px' 
   },
