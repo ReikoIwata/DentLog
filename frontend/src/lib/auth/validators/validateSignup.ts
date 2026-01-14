@@ -10,11 +10,11 @@ export function validateSignupInput(
   }
 
   if (!email.includes("@")) {
-    return "正しいメールアドレス形式で入力してください";
+    return "正しいメールアドレス形式で\n入力してください";
   }
 
   if (password.length < 6) {
-    return "パスワードは6文字以上で入力してください";
+    return "パスワードは\n6文字以上で入力してください";
   }
 
   return null;

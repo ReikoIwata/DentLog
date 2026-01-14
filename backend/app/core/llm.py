@@ -1,13 +1,14 @@
 import logging
 import random
-from openai import OpenAI
+from openai import AsyncOpenAI #非同期版
 from app.config import settings
+import time
 
 # loggerの設定
 logger = logging.getLogger(__name__)
 
 # OpenAI クライアント
-client = OpenAI(api_key=settings.openai_api_key)
+client = AsyncOpenAI(api_key=settings.openai_api_key)
 
 # ===== テーマ定義（topic + よくある誤解） =====
 TOPICS = [
@@ -33,7 +34,10 @@ TOPICS = [
     },
 ]
 
-def generate_ai_advice(request_data) -> str:
+async def generate_ai_advice(request_data) -> str:
+    start_time = time.perf_counter() # 計測開始
+    logger.info(f"AI生成開始: user={request_data.username}")
+
     """
     歯科アドバイスを1つ生成する
     - MVPでは単発生成のみ
@@ -80,19 +84,21 @@ def generate_ai_advice(request_data) -> str:
             "今日のワンポイント予防歯科アドバイスを1つ教えてください。"
         )
 
-        response = client.chat.completions.create(
-            model="gpt-4o-mini",
+        response = await client.chat.completions.create(
+            model="gpt-4o-mini", #TODO:モデルの変更の可能性
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
             ],
             temperature=0.8,
+            max_tokens=150 # ストッパーとして追加
         )
 
         advice_text = response.choices[0].message.content.strip()
-
+        
+        end_time = time.perf_counter()
         logger.info(
-            f"AI生成成功: topic={topic}, content='{advice_text}'"
+            f"AI生成成功: ({end_time - start_time:.2f}秒⌛) topic={topic}, content='{advice_text}'"
         )
 
         return advice_text

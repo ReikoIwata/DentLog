@@ -107,7 +107,7 @@ export default function HomePage() {
         <div className="w-full max-w-md px-14">
           <ReminderCard
             iconPath="/information_icon.png"
-            title="Next Check-up"
+            title="Next Check-Up"
             description={isLoading ? "読み込み中..." : reminderMessage}
           />
         </div>

@@ -1,5 +1,7 @@
-// components/ui/SectionLabel.js
-export default function SectionLabel({ children }) {
+// components/ui/SectionLabel.tsx
+import { ReactNode } from "react";
+
+export default function SectionLabel({ children }: { children: ReactNode }) {
   return (
     <div style={{
       width: "100%",

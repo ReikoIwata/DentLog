@@ -26,7 +26,7 @@ const [state, setState] = useState<ReminderState>({
   normal: (type, dateText) =>
     dateText
       ? `次の${type ?? "予定"}は${dateText}です`
-      : "次回の予定はまだありません",
+      : "予定がありません⭐健診を予約しよう！",
 
   before7: (type) =>
     `${type}は1週間後だよ！忘れないでね🦷`,
@@ -35,7 +35,7 @@ const [state, setState] = useState<ReminderState>({
     `明日は${type}の日！！診察券を忘れずに💳`,
 
   today: (type) =>
-    `今日は${type}の日、気をつけて行ってらっしゃい✋`,
+    `今日は${type}だよ✨\n歯を磨いていこう🦷`,
 };
 
    setState({
