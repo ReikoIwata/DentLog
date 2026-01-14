@@ -26,5 +26,6 @@ class EventResponse(BaseModel): #元はEventbase
     type: str
     title: str 
 
-    class Config:
-        orm_mode = True
+    model_config = {
+        "from_attributes": True
+    }
