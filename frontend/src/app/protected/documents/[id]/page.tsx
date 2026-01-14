@@ -22,6 +22,7 @@ export default function DocumentDetailPage() {
   const [imageUrl, setImageUrl] = useState("");
   const [memo, setMemo] = useState("");
   const [saving, setSaving] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
   const [showPreview, setShowPreview] = useState(false);
 
   useEffect(() => {
@@ -76,7 +77,11 @@ export default function DocumentDetailPage() {
 
     setExam({ ...exam, memo });
     setSaving(false);
-    alert("メモを保存しました");
+
+    setToast("メモを保存しました！");
+    setTimeout(() => {
+      setToast(null);
+    }, 1500);
   };
 
   if (!exam) return <p>読み込み中...</p>;
@@ -181,6 +186,30 @@ export default function DocumentDetailPage() {
       >
         一覧に戻る
       </Link>
+
+      {/* ✅ Toast */}
+      {toast && (
+        <div
+          style={{
+            position: "fixed",
+            top: "55%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            backgroundColor: "#00796B",
+            color: "#FFFFFF",
+            padding: "14px 24px",
+            borderRadius: "16px",
+            fontSize: "0.95rem",
+            fontWeight: 600,
+            boxShadow: "0 8px 24px rgba(0,0,0,0.25)",
+            zIndex: 2000,
+            textAlign: "center",
+            minWidth: "220px",
+          }}
+        >
+          {toast}
+        </div>
+      )}
     </main>
   );
 }
