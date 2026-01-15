@@ -40,14 +40,18 @@ export default function SignupPage() {
         />
         <CommonInput
           type="password"
-          placeholder="パスワード"
+          placeholder="パスワード：6文字以上"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
       </div>
 
       {/* エラーメッセージ */}
-      {error && <p className={authErrorTextClass}>{error}</p>}
+      {error && (
+        <p className={`${authErrorTextClass} whitespace-pre-wrap text-center`}>
+          {error}
+          </p>
+        )}
 
       {/* ボタンエリア：親divでサイズを制限 */}
       <div className="w-full max-w-[300px] pt-1 space-y-6">

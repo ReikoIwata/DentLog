@@ -24,7 +24,7 @@ export default function ReminderCard({
         <h3 className="font-bold text-blue-500 text-sm tracking-widest mb-1">
           {title}
         </h3>
-        <p className="font-mono font-bold text-base text-gray-800 leading-tight mt-0.5">
+        <p className="font-mono font-bold text-lg text-gray-800 leading-tight mt-0.5">
           {description}
         </p>
       </div>

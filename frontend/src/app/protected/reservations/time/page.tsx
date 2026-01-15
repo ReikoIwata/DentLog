@@ -181,14 +181,15 @@ export default function ReservationTimePage() {
         )}
 
         {/* 医院名ラベルと入力欄*/}
-        <section style={{ 
-          fontSize: "0.9rem", 
-          color: "#555", 
-          fontWeight: "bold",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center"
-          }}>
+        {!isSuccess && (
+          <section style={{ 
+            fontSize: "0.9rem", 
+            color: "#555", 
+            fontWeight: "bold",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center"
+            }}>
               🦷予約している歯科医院名を入力してね🦷
            
             <div style={{ width: "100%", maxWidth: 320 }}>
@@ -200,10 +201,8 @@ export default function ReservationTimePage() {
               />
             </div>
             </section>
-      </div>
-            
+        )}
       
-
       {/* 登録ボタン */}
       {!isSuccess && (
         <section style={{ display: "flex", justifyContent: "center", padding: "10px 0" }}>
@@ -216,6 +215,7 @@ export default function ReservationTimePage() {
           </div>
         </section>
       )}
+      </div>
 
       {errorMessage && <p style={{ color: "#e03131", textAlign: "center", fontSize: "0.7rem" }}>{errorMessage}</p>}
       

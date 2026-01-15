@@ -1,5 +1,5 @@
 "use client";
-
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -159,13 +159,18 @@ export default function DocumentUploadPage() {
       </div>
 
       {/* ボタン群 */}
-      <div className="max-w-[260px] mx-auto flex flex-col gap-4">
+      <div className="max-w-[210px] mx-auto flex flex-col gap-4 mb-3">
         <CommonButton
           label="アップロードを確定"
           onClick={handleConfirmUpload}
         />
-        <CommonButton label="戻る" href="/protected/documents" />
       </div>
+      <Link
+        href="/protected/documents"
+        className="!bg-transparent !text-gray-600 !text-base"
+      >
+        一覧に戻る
+      </Link>
 
       {/* ✅ Toast */}
       {toast && (

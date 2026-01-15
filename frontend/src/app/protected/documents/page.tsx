@@ -189,7 +189,6 @@ export default function DocumentListPage() {
           label="画像をアップロードする"
           href="/protected/documents/upload"
         />
-        <CommonButton label="戻る" href="/protected" />
       </div>
 
       <nav style={{ marginTop: "24px" }}>
