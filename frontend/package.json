@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "test": "vitest",
     "test:coverage": "vitest run --coverage --reporter=html ",
+    "test:ui": "vitest --ui --coverage",
     "format": "prettier --check \"src/**/*.{ts,tsx,js,jsx,json,css}\"",
     "format:fix": "prettier --write \"src/**/*.{ts,tsx,js,jsx,json,css}\"",
     "prepare": "husky"
