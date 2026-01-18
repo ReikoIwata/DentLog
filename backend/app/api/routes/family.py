@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession  
 from sqlalchemy import select  
 from typing import List
-from app.api.deps import get_current_user, get_db
+from app.api.deps import get_current_user, get_current_premium_user, get_db
 from app.models.user import User
 from app.services import family_service
 from app.schemas.family_member import FamilyMemberCreate, FamilyMemberResponse
@@ -20,7 +20,7 @@ router = APIRouter()
 async def add_family_member(
     member_in: FamilyMemberCreate,
     db: AsyncSession = Depends(get_db), # 修正：AsyncSession
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_premium_user)
 ):
     try:
         logger.info(f"家族追加リクエスト: user_id={current_user.id}, name={member_in.name}")
