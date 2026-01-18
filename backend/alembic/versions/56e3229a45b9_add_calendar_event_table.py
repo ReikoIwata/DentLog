@@ -44,9 +44,18 @@ def upgrade() -> None:
         op.f("ix_calendar_events_user_id"), "calendar_events", ["user_id"], unique=False
     )
 
+    op.create_index(
+        "ix_calendar_events_user_date",
+        "calendar_events",
+        ["user_id", "event_date"],
+        unique=False
+    )
 
 def downgrade() -> None:
     """Downgrade schema."""
+    # 追加したインデックスを先に削除
+    op.drop_index("ix_calendar_events_user_date", table_name="calendar_events")
+
     op.drop_index(op.f("ix_calendar_events_user_id"), table_name="calendar_events")
     op.drop_index(op.f("ix_calendar_events_id"), table_name="calendar_events")
     op.drop_table("calendar_events")
