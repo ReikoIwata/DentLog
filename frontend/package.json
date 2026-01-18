@@ -8,6 +8,8 @@
     "start": "next start",
     "lint": "eslint .",
     "test": "vitest",
+    "test:coverage": "vitest run --coverage --reporter=html ",
+    "test:ui": "vitest --ui --coverage",
     "format": "prettier --check \"src/**/*.{ts,tsx,js,jsx,json,css}\"",
     "format:fix": "prettier --write \"src/**/*.{ts,tsx,js,jsx,json,css}\"",
     "prepare": "husky"
@@ -35,6 +37,8 @@
     "@types/react": "^19",
     "@types/react-big-calendar": "^1.16.3",
     "@types/react-dom": "^19",
+    "@vitest/coverage-v8": "^4.0.17",
+    "@vitest/ui": "^4.0.17",
     "eslint": "^9",
     "eslint-config-next": "16.1.0",
     "eslint-config-prettier": "^10.1.8",

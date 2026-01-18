@@ -10,8 +10,9 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
+# Vitest coverage output
 /coverage
+/html
 
 # next.js
 /.next/
