@@ -228,7 +228,7 @@ export default function ReservationCalendarPage() {
             style={familyChipStyle(selectedMember === "me", isPremium)}
             onClick={() => setSelectedMember("me")}
           >
-            あや
+            me
           </div>
           {/* 家族リストを表示 */}
           {familyMembers.map((member) => (
