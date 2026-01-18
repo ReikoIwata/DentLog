@@ -1,4 +1,4 @@
-import { getAuth } from "firebase/auth";
+import { auth } from "@/lib/infra/firebase";
 
 export type PaymentResponse = {
   status: string;
@@ -6,7 +6,6 @@ export type PaymentResponse = {
 };
 
 export async function createStripeSession(): Promise<PaymentResponse> {
-  const auth = getAuth();
   const user = auth.currentUser;
 
   if (!user) {
@@ -15,7 +14,6 @@ export async function createStripeSession(): Promise<PaymentResponse> {
 
   // Firebaseから最新のIDトークンを取得
   const token = await user.getIdToken();
-
   const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
   if (!API_BASE_URL) {

@@ -228,7 +228,7 @@ export default function ReservationCalendarPage() {
             style={familyChipStyle(selectedMember === "me", isPremium)}
             onClick={() => setSelectedMember("me")}
           >
-            あや
+            me
           </div>
           {/* 家族リストを表示 */}
           {familyMembers.map((member) => (
@@ -367,13 +367,15 @@ export default function ReservationCalendarPage() {
           }}
         >
           <CommonButton
-            label="家族の予定を管理する"
-            href="/protected/premium"
+            //プレミアムなら「家族を追加」、そうでなければ「案内」
+            label={isPremium ? "家族を追加する" : "家族の予定を管理する"}
+            href={
+              isPremium ? "/protected/premium/add-family" : "/protected/premium"
+            }
             customColor={PREMIUM_GOLD}
           />
         </div>
       </div>
-
       <BottomNav />
     </main>
   );
