@@ -1,0 +1,14 @@
+#!/bin/sh
+set -e
+
+# --- Husky: Security & Env Check ---
+# .env ファイルや Firebase の秘密鍵（JSON）がステージングされていないか確認
+echo "--- 🐶Husky: SecurityのCheckを行っています🐶 ---"
+if git diff --cached --name-only | grep -E '(\.env|service-account.*\.json|secret.*\.json)' > /dev/null; then
+  echo "✋Error: Sensitive files detected in staging!"
+  echo "✋環境変数ファイル（.env）や秘密鍵（JSON）がステージングされています。"
+  echo "✋これらはセキュリティ上の理由からGitに含めることはできません。"
+  echo "✋ restore --staged <ファイル名> で解除し、.gitignore に追加してください。"
+  exit 1
+fi
+echo "🐶✅👌 セキュリティチェックOKです🐶."

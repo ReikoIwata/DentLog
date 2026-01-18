@@ -1,0 +1,38 @@
+# --- Web framework ---
+fastapi==0.124.2
+uvicorn==0.38.0
+
+# --- Database / ORM  ---
+SQLAlchemy==2.0.45
+# async 用（FastAPI 実行時）
+asyncpg==0.31.0
+# sync 用（Alembic 実行時）
+psycopg2-binary==2.9.9   
+alembic==1.17.2
+
+# --- Settings / Env ---
+pydantic==2.12.5
+pydantic-settings==2.12.0
+python-dotenv==1.2.1
+
+# --- HTTP client (必要になった時点で使える) ---
+httpx==0.28.1
+
+# --- Lint / Format ---
+black==24.10.0
+flake8==7.0.0
+isort==5.13.2
+pylint==3.3.2
+
+# Test
+pytest==8.2.0
+pytest-asyncio==0.23.6
+
+# Firebase
+firebase-admin==6.5.0
+
+# AI / LLM 
+openai==1.58.1
+
+# Payment
+stripe==7.9.0

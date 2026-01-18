@@ -1,0 +1,104 @@
+/* ===== reservation calendar page ===== */
+
+/* 全体の背景 */
+.rbc-month-view {
+  background: #f8fffd;
+}
+
+/* 日付の数字 */
+.rbc-date-cell {
+  color: #333;
+  font-weight: 600;
+}
+
+/* 今日 */
+.rbc-today {
+  background-color: #e3f2fd !important;
+}
+
+/* 曜日ヘッダー */
+.rbc-header {
+  background: #dff5f1;
+  color: #333;
+  font-weight: bold;
+  padding: 6px 0;
+}
+
+/* 他月の日付を薄く */
+.rbc-off-range {
+  color: #bbb;
+}
+
+.premium-cta {
+  position: sticky;
+  bottom: 72px; /* BottomNav があるならその高さ分あける */
+  background: rgba(255, 255, 255, 0.95);
+  padding: 12px 16px;
+  border-top: 1px solid #e5e7eb;
+  z-index: 50;
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+
+/* ===== reservation time page ===== */
+
+.reservation-time-page {
+  color: #1f2937; /* 濃いグレー（黒すぎない） */
+  min-height: 100vh;
+  padding: 24px;
+  background: linear-gradient(
+    180deg,
+    #e6f7f4 0%,
+    #ffffff 40%
+  );
+}
+
+.reservation-time-page h1 {
+  color: #111827;
+  font-weight: 700;
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+
+.reservation-time-page p {
+  color: #374151;
+  font-size: 16px;
+  background: #ffffff;
+  padding: 12px 16px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+/* 時刻表示（でかい数字） */
+.reservation-time-page .time-display {
+  font-size: 48px;
+  font-weight: 700;
+  color: #1f6f8b;
+}
+
+/* ボタン共通 */
+.reservation-time-page button {
+  background: #4dabf7;
+  color: #fff;
+  border-radius: 12px;
+}
+
+.reservation-time-page button:hover {
+  background: #339af0;
+}
+
+
+.rbc-event, .rbc-event.rbc-selected {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* 青い枠を消す */
+.rbc-day-bg.rbc-selected-cell {
+  background-color: transparent !important;
+  outline: none !important;
+}
