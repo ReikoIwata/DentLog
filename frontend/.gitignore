@@ -12,6 +12,7 @@
 
 # Vitest coverage output
 /coverage
+/html
 
 # next.js
 /.next/
