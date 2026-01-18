@@ -36,7 +36,6 @@ describe("getNextCheckupReminder", () => {
   expect(result.mode).toBe("today");
 });
 
-
   it("それ以外の日は normal + 日付表示", () => {
   const today = new Date("2025-12-20T09:00:00+09:00");
   const events = createEvents("2026-01-02T00:00:00+09:00");
@@ -44,7 +43,6 @@ describe("getNextCheckupReminder", () => {
   expect(result.mode).toBe("normal");
   expect(result.dateText).toBe("1月2日");
 });
-
 
 it("23:59でも前日判定される", () => {
     const today = new Date("2026-01-01T23:59:59+09:00");
@@ -74,3 +72,27 @@ it("23:59でも前日判定される", () => {
     expect(result.mode).toBe("normal");
   });
 });
+
+it("過去のイベントしかない場合は normal", () => {
+    const today = new Date("2026-01-01T09:00:00+09:00");
+    const pastDate = new Date("2020-01-01T00:00:00+09:00");
+    const events = [{ date: pastDate.toISOString(), type: "checkup" }] as any;
+    
+    const result = getNextCheckupReminder(events, today); 
+    expect(result.mode).toBe("normal");
+  });
+
+
+it("未来の予定が複数ある場合、最も近い日が優先される", () => {
+    const today = new Date("2026-01-01T09:00:00+09:00");
+    const events = [
+      { date: "2026-01-10T00:00:00+09:00", type: "checkup" }, // 遠い未来
+      { date: "2026-01-02T00:00:00+09:00", type: "checkup" }, // 前日
+    ] as any;
+
+    const result = getNextCheckupReminder(events, today);
+    
+    // ソートされて近い方のbefore1が選ばれればOK
+    expect(result.mode).toBe("before1");
+  });
+
